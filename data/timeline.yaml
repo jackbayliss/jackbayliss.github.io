@@ -1,11 +1,11 @@
-- year: "2015"
+- year: "2016"
   text: Data analyst, first steps into PHP.
 - year: "2017"
-  text: Created web and mobile apps for various clients, including the NHS.
+  text: Websites, shops and an NHS app at Johnson Test Papers.
 - year: "2020"
-  text: Director of an IT company.
+  text: Director at Polytech IT, running a small dev team.
 - year: "2023"
-  text: Agency work, Laravel applications, lead dev for fintech software.
+  text: Agency life. Laravel, Shopify and lead dev on a finance platform.
 - year: Since 2024
-  text: Supermarket systems, at serious scale.
+  text: Working on systems for Asda at Fusions PIM. Lots of queues.
   current: true

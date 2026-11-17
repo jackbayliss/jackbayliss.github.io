@@ -1,4 +1,4 @@
 ---
 title: "Blog"
-description: "Jack Bayliss writes about PHP, Laravel, open source contributions, and software engineering."
+description: "Jack Bayliss writing about Laravel, PRs to the framework, queues and the odd conference."
 ---

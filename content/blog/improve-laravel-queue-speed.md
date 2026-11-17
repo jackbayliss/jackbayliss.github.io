@@ -3,7 +3,7 @@ title: "Improve Laravel Queue Speed"
 showToc: true
 date: 2025-12-03
 tags: ['PHP', 'Laravel', 'Queue', 'Performance']
-description: "Reduce unnecessary cache hits in Laravel queue workers by disabling interruption polling for restart and pause signals. Available in Laravel v12.41.1 and above."
+description: "Cut out needless cache hits in your queue workers by turning off restart and pause polling. Needs Laravel v12.41.1 or above."
 ---
 
 > ⚠️ **Note:** This feature is only available in **Laravel v12.41.1 and above**.  

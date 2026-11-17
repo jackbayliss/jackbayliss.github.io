@@ -3,7 +3,7 @@ title: "2025, looking back"
 showToc: true
 date: 2025-12-30
 tags: ['Personal', 'Open Source', 'Laravel']
-description: "A personal year-in-review: a new developer role at Fusions PIM, open source contributions to Laravel and Pest, and reflections on a year of big life changes."
+description: "Looking back on 2025. A new job at Fusions PIM, a lot more open source, and a tough year outside of work."
 ---
 
 2025 is almost over, so, it's time to look back! 

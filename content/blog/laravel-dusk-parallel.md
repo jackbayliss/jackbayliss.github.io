@@ -3,7 +3,7 @@ title: "Parallel Laravel Dusk Tests"
 showToc: true
 date: 2026-03-04
 tags: ['PHP', 'Laravel', 'Dusk', 'Testing', 'Performance']
-description: "Run Laravel Dusk browser tests in parallel using a single ChromeDriver instance to cut your test suite runtime in half without increasing CI costs, with a working demo and package."
+description: "Running Laravel Dusk tests in parallel off a single ChromeDriver, roughly halving suite time without paying more for CI. Demo and package included."
 ---
 
 If you've ever used Dusk, you know the following:
