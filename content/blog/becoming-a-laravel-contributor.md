@@ -1,7 +1,7 @@
 ---
 title: "Why me?"
 showToc: false
-draft: true
+draft: false
 date: 2026-11-29
 tags: ['Personal', 'Laravel', 'Open Source']
 description: "An honest post about contributing to Laravel."
