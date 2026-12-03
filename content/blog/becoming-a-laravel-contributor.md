@@ -1,10 +1,10 @@
 ---
-title: "Why me?"
+title: "Why Me? On Becoming a Laravel Framework Contributor"
 showToc: false
 draft: false
 date: 2026-11-29
 tags: ['Personal', 'Laravel', 'Open Source']
-description: "An honest post about contributing to Laravel."
+description: "An honest look at becoming a Laravel framework contributor: starting with a single test PR, how I use AI, and why there's no secret to getting pull requests merged."
 ---
 
 So, this one's a bit different.. no code snippets, no releases. Just something I've been thinking about for a while, so I thought I'd write it down.

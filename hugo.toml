@@ -3,6 +3,8 @@ languageCode = "en-gb"
 title = "Jack Bayliss"
 theme = "PaperMod"
 enableRobotsTXT = true
+# Use each file's last commit as its "last modified" date (sitemap + structured data).
+enableGitInfo = true
 timeZone = "Europe/London"
 
 [taxonomies]
@@ -64,6 +66,18 @@ timeZone = "Europe/London"
 # Remote data (like the Laravel PR count) is refreshed hourly during local dev.
 [caches.getresource]
   maxAge = "1h"
+
+# "Keep reading" on posts: matched mostly on shared tags, newest wins a tie.
+[related]
+  includeNewer = true
+  threshold = 0
+  toLower = true
+  [[related.indices]]
+    name = "tags"
+    weight = 100
+  [[related.indices]]
+    name = "date"
+    weight = 10
 
 [markup]
   [markup.goldmark]

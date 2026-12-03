@@ -2,7 +2,7 @@
 title: "Laravel Live London 2026"
 showToc: false
 date: "2026-06-25"
-tags: ['PHP', 'Laravel', 'Laravel Live']
+tags: ['PHP', 'Laravel', 'Conferences', 'Laravel Live']
 description: "Laravel Live UK: value objects, metaprogramming, static analysis and finally meeting people in real life."
 ---
 

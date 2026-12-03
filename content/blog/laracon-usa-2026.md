@@ -2,7 +2,7 @@
 title: "Laracon USA 2026"
 showToc: false
 date: "2026-08-02"
-tags: ['PHP', 'Laravel', 'Laracon 2026', 'Laracon USA 2026']
+tags: ['PHP', 'Laravel', 'Conferences', 'Laracon 2026', 'Laracon USA 2026']
 description: "My first Laracon USA: talks on AI and abstractions, meeting the community, and a lot of Boston food."
 ---
 

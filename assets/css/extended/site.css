@@ -1026,6 +1026,14 @@ a:hover {
     align-items: flex-end;
 }
 
+.post-related {
+    margin-top: 72px;
+}
+
+.post-related > .label {
+    margin-bottom: 20px;
+}
+
 /* Rendered markdown */
 
 .post-content {

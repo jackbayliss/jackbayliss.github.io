@@ -52,6 +52,19 @@
       </a>
       {{- end }}
     </nav>
+
+    {{- /* Related by tags, skipping whatever the pager above already links to. */ -}}
+    {{- $related := where (site.RegularPages.Related .) "Section" "blog" | complement (slice .PrevInSection .NextInSection) }}
+    {{- with first 3 $related }}
+    <section class="post-related">
+      <h2 class="label">Keep reading</h2>
+      <ul class="post-list">
+        {{- range . }}
+        {{- partial "post-row.html" . }}
+        {{- end }}
+      </ul>
+    </section>
+    {{- end }}
   </div>
 </article>
 
