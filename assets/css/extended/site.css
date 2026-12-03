@@ -517,14 +517,6 @@ a:hover {
     color: var(--accent);
 }
 
-.open-source-summary a {
-    color: var(--primary);
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 5px;
-}
-
 /* Post lists */
 
 .post-list {
