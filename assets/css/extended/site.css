@@ -23,7 +23,7 @@
     --code-class: #1d5fbf;
     --code-method: #9a6a00;
 
-    --font-sans: 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Geist', system-ui, -apple-system, sans-serif;
     --font-mono: 'Geist Mono', ui-monospace, monospace;
 }
 
@@ -499,6 +499,30 @@ a:hover {
     padding: 0;
     list-style: none;
     font-size: 18px;
+}
+
+/* Open source */
+
+.open-source-summary {
+    max-width: 860px;
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.6;
+    color: var(--secondary);
+}
+
+.open-source-summary strong {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+}
+
+.open-source-summary a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
 }
 
 /* Post lists */
@@ -1439,7 +1463,8 @@ a:hover {
         font-size: 44px;
     }
 
-    .hero-lead {
+    .hero-lead,
+    .open-source-summary {
         font-size: 18px;
     }
 

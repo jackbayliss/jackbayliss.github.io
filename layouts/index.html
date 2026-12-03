@@ -1,10 +1,11 @@
 {{- define "main" }}
 {{- $posts := (where site.RegularPages "Section" "blog").ByDate.Reverse | first 4 }}
+{{- $prs := partialCached "open-source-prs.html" . }}
 
 <section class="hero">
   <h1 class="hero-title" data-letters>Hi, I'm Jack.</h1>
   <p class="hero-lead">
-    A software engineer from the Black Country, England. I write mostly PHP, contribute to
+    A software engineer from the <a href="https://en.wikipedia.org/wiki/Black_Country" target="_blank" rel="noopener">Black Country</a>, England. I write mostly PHP, contribute to
     <a href="https://github.com/search?q=is%3Apr+author%3Ajackbayliss+is%3Amerged&type=pullrequests" target="_blank" rel="noopener">open source</a>
     and help keep systems used by the UK's third-largest supermarket ticking over.
   </p>
@@ -37,6 +38,25 @@
     </ul>
   </div>
 </section>
+
+{{- with $prs.items }}
+{{- $repos := slice }}
+{{- range first 4 . }}
+  {{- $repos = $repos | append (printf `<a href="%s" target="_blank" rel="noopener">%s</a>` .url .repo) }}
+{{- end }}
+{{- /* Round down to the nearest 50 so "over" is always true, e.g. 554 becomes "over 550". */ -}}
+{{- $over := mul (int (math.Floor (div (sub $prs.total 1) 50.0))) 50 }}
+<section class="section" id="open-source">
+  <div class="section-heading">
+    <h2 class="label">Open source</h2>
+    <a href="{{ $prs.url }}" class="label" target="_blank" rel="noopener">All of them &nearr;</a>
+  </div>
+  <p class="open-source-summary">
+    Over <strong data-count="{{ $over }}">{{ lang.FormatNumber 0 $over }}</strong> PRs merged into open source.
+    Most recently in {{ delimit $repos ", " " and " | safeHTML }}.
+  </p>
+</section>
+{{- end }}
 
 <section class="section">
   <h2 class="label">So far</h2>

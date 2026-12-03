@@ -61,6 +61,10 @@ timeZone = "Europe/London"
     url = "/cv/"
     weight = 5
 
+# Remote data (like the Laravel PR count) is refreshed hourly during local dev.
+[caches.getresource]
+  maxAge = "1h"
+
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]

@@ -69,6 +69,34 @@
     }
 
     /*
+     * The merged PR count ticks up the first time it scrolls into view.
+     */
+    var count = document.querySelector('[data-count]');
+
+    if (count && !reducedMotion && 'IntersectionObserver' in window) {
+        var target = parseInt(count.dataset.count, 10);
+        var number = new Intl.NumberFormat('en-GB');
+
+        new IntersectionObserver(function (entries, observer) {
+            if (!entries[0].isIntersecting) return;
+            observer.disconnect();
+
+            var start = performance.now();
+
+            var step = function (now) {
+                var progress = Math.min(1, (now - start) / 1400);
+                var eased = 1 - Math.pow(1 - progress, 3);
+
+                count.textContent = number.format(Math.round(target * eased));
+
+                if (progress < 1) requestAnimationFrame(step);
+            };
+
+            requestAnimationFrame(step);
+        }, { threshold: 0.6 }).observe(count);
+    }
+
+    /*
      * Header clock, always UK time.
      */
     var clock = document.querySelector('[data-clock]');
