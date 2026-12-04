@@ -501,22 +501,6 @@ a:hover {
     font-size: 18px;
 }
 
-/* Open source */
-
-.open-source-summary {
-    max-width: 860px;
-    margin: 0;
-    font-size: 22px;
-    line-height: 1.6;
-    color: var(--secondary);
-}
-
-.open-source-summary strong {
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: var(--accent);
-}
-
 /* Post lists */
 
 .post-list {
@@ -1463,8 +1447,7 @@ a:hover {
         font-size: 44px;
     }
 
-    .hero-lead,
-    .open-source-summary {
+    .hero-lead {
         font-size: 18px;
     }
 

@@ -11,10 +11,6 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-  # Rebuild daily so the merged Laravel PR count stays fresh
-  schedule:
-    - cron: "0 6 * * *"
-
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
@@ -59,7 +55,6 @@ jobs:
         env:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
           HUGO_ENVIRONMENT: production
-          HUGO_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TZ: America/Los_Angeles
         run: |
           hugo \

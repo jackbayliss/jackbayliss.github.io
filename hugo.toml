@@ -63,10 +63,6 @@ timeZone = "Europe/London"
     url = "/cv/"
     weight = 5
 
-# Remote data (like the Laravel PR count) is refreshed hourly during local dev.
-[caches.getresource]
-  maxAge = "1h"
-
 # "Keep reading" on posts: matched mostly on shared tags, newest wins a tie.
 [related]
   includeNewer = true
