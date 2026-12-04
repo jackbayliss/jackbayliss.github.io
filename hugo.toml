@@ -10,6 +10,30 @@ timeZone = "Europe/London"
 [taxonomies]
   tag = "tags"
 
+# Plain Markdown copies of the site for LLMs and AI agents: /llms.txt, /llms-full.txt
+# and an index.md next to the index.html of every page, post and the blog itself.
+[outputFormats]
+  [outputFormats.markdown]
+    mediaType = "text/markdown"
+    baseName = "index"
+    isPlainText = true
+    rel = "alternate"
+  [outputFormats.llms]
+    mediaType = "text/plain"
+    baseName = "llms"
+    isPlainText = true
+    notAlternative = true
+  [outputFormats.llmsfull]
+    mediaType = "text/plain"
+    baseName = "llms-full"
+    isPlainText = true
+    notAlternative = true
+
+[outputs]
+  home = ["HTML", "RSS", "markdown", "llms", "llmsfull"]
+  section = ["HTML", "RSS", "markdown"]
+  page = ["HTML", "markdown"]
+
 [params]
   defaultTheme = "dark"
   ShowCodeCopyButtons = true

@@ -1,0 +1,1 @@
+{{ partial "llms/blog.md" . }}

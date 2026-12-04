@@ -1,0 +1,16 @@
+# {{ site.Title }}
+
+> {{ site.Params.description }}
+
+{{ partial "llms/intro.md" . }}
+Below is every page and blog post on {{ site.Home.Permalink }}, in Markdown.
+{{ range (where site.RegularPages "Section" "").ByTitle }}
+---
+
+{{ partial "llms/page.md" . }}
+{{ end }}
+{{- range (where site.RegularPages "Section" "blog").ByDate.Reverse }}
+---
+
+{{ partial "llms/page.md" . }}
+{{ end -}}

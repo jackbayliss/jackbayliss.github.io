@@ -1,0 +1,10 @@
+User-agent: *
+{{- if hugo.IsProduction | or (eq site.Params.env "production") }}
+Allow: /
+{{- else }}
+Disallow: /
+{{- end }}
+
+Sitemap: {{ "sitemap.xml" | absURL }}
+
+# LLMs and AI agents are welcome. There's a Markdown guide to the site at {{ "llms.txt" | absURL }}

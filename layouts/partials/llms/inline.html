@@ -1,0 +1,4 @@
+{{- /* Turn a short HTML snippet from front matter into plain Markdown, keeping its links. */ -}}
+{{- $text := replaceRE `<a\s[^>]*href="([^"]+)"[^>]*>(.*?)</a>` "[$2]($1)" . -}}
+{{- $text = $text | plainify | htmlUnescape | strings.TrimSpace -}}
+{{- return partial "llms/absolute-urls.html" $text -}}
