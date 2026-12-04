@@ -2,7 +2,7 @@
 title: "Portfolio"
 description: "Projects Jack Bayliss has built over the years, from Laravel apps and online shops to mobile apps used in NHS hospitals."
 showToc: false
-intro: 'Stuff I''ve built over the years, <span class="muted">some on my own, some with a team. Not everything, just the bits worth showing.</span>'
+intro: 'Stuff I''ve built / contributed to over the years'
 layout: portfolio
 currently: 'Working on systems for <strong>Asda</strong>.'
 confidential: 'I can''t name the clients for these, but I''m happy to talk about them.'
