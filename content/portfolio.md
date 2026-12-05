@@ -4,7 +4,7 @@ description: "Projects Jack Bayliss has built over the years, from Laravel apps 
 showToc: false
 intro: 'Stuff I''ve built / contributed to over the years'
 layout: portfolio
-currently: 'Working on systems for <strong>Asda</strong>.'
+currently: 'Working on systems for <strong>a big UK supermarket</strong>.'
 confidential: 'I can''t name the clients for these, but I''m happy to talk about them.'
 archived: 'Older work that''s no longer live, so these link to the Wayback Machine.'
 opensource: 'Most client work is private, so if you want to see some code, my <a href="https://github.com/search?q=is%3Apr+author%3Ajackbayliss+is%3Amerged&type=pullrequests" target="_blank" rel="noopener">merged PRs on GitHub</a> are the best place to look.'

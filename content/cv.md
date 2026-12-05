@@ -8,7 +8,7 @@ experience:
     company: Fusions PIM
     dates: 2024 to present
     points:
-      - "Sprint work on a 13 year old Laravel platform used by Asda, with plenty of queue and infrastructure work along the way."
+      - "Sprint work on a 13 year old Laravel platform used by a big UK supermarket, with plenty of queue and infrastructure work along the way."
       - "Owned our move to Laravel Cloud. I <a href=\"/blog/migrating-to-laravel-cloud/\">wrote about it here</a>."
   - role: Software Developer
     company: Cloud Construct
