@@ -415,6 +415,1002 @@
     }
 
     /*
+     * Runs a callback once a frame while the page is scrolling.
+     */
+    function onScroll(callback) {
+        var queued = false;
+
+        var run = function () {
+            queued = false;
+            callback();
+        };
+
+        ['scroll', 'resize'].forEach(function (event) {
+            window.addEventListener(event, function () {
+                if (!queued) requestAnimationFrame(run);
+                queued = true;
+            }, { passive: true });
+        });
+
+        callback();
+    }
+
+    /*
+     * Runs a scene once a frame, but only while it's on screen.
+     */
+    function animate(element, frame) {
+        var last = null;
+        var visible = false;
+
+        // With reduced motion, let it settle and leave it as a still picture.
+        if (reducedMotion) {
+            window.addEventListener('load', function () {
+                for (var i = 0; i < 240; i++) frame(1 / 30, i / 30, i === 239);
+            });
+
+            return;
+        }
+
+        var step = function (now) {
+            if (!visible) return;
+
+            frame(Math.min(0.05, (now - (last || now)) / 1000), now / 1000, true);
+            last = now;
+            requestAnimationFrame(step);
+        };
+
+        new IntersectionObserver(function (entries) {
+            var entered = entries[entries.length - 1].isIntersecting;
+
+            if (entered && !visible) {
+                last = null;
+                requestAnimationFrame(step);
+            }
+
+            visible = entered;
+        }).observe(element);
+    }
+
+    /*
+     * A canvas kept at the size and colour of its CSS box.
+     */
+    function easel(canvas) {
+        var context = canvas.getContext('2d');
+        var ratio = Math.min(2, window.devicePixelRatio || 1);
+        var board = { context: context };
+
+        var fit = function () {
+            board.width = canvas.offsetWidth;
+            board.height = canvas.offsetHeight;
+            canvas.width = board.width * ratio;
+            canvas.height = board.height * ratio;
+        };
+
+        board.clear = function () {
+            context.setTransform(ratio, 0, 0, ratio, 0, 0);
+            context.clearRect(0, 0, board.width, board.height);
+            context.fillStyle = context.strokeStyle = getComputedStyle(canvas).color;
+        };
+
+        fit();
+        window.addEventListener('resize', fit);
+
+        return board;
+    }
+
+    /*
+     * Smoke drawn the way an engraver would: ruled lines that get fatter where it's thicker.
+     */
+    function engravedSmoke(board, fine) {
+        var rule = 3;
+        var puffs = [];
+
+        return {
+            puff: function (x, y, options) {
+                puffs.push(Object.assign({ x: x, y: y, vx: -14, vy: -20, size: 4, grow: 7, life: 5, age: 0, weight: 1, seed: Math.random() * 7 }, options));
+            },
+
+            step: function (delta, gust) {
+                puffs = puffs.filter(function (puff) {
+                    puff.age += delta;
+
+                    var push = gust ? gust(puff) : { x: 0, y: 0 };
+                    puff.vx += push.x * delta;
+                    puff.vy += push.y * delta + 2.4 * delta;
+                    puff.x += (puff.vx + Math.sin(puff.age * 2 + puff.seed) * 4) * delta;
+                    puff.y += (puff.vy + Math.cos(puff.age * 1.6 + puff.seed) * 3) * delta;
+                    puff.size += puff.grow * delta;
+
+                    return puff.age < puff.life;
+                });
+            },
+
+            draw: function () {
+                var columns = Math.ceil(board.width / rule);
+                var rows = Math.ceil(board.height / rule);
+                var density = new Float32Array(columns * rows);
+
+                puffs.forEach(function (puff) {
+                    var faded = puff.age / puff.life;
+                    var weight = puff.weight * Math.min(1, puff.age * 5) * Math.pow(1 - faded, 1.2);
+                    var reach = puff.size / rule;
+                    var cx = puff.x / rule;
+                    var cy = puff.y / rule;
+
+                    for (var row = Math.max(0, Math.floor(cy - reach)); row <= Math.min(rows - 1, cy + reach); row++) {
+                        for (var column = Math.max(0, Math.floor(cx - reach)); column <= Math.min(columns - 1, cx + reach); column++) {
+                            var distance = (Math.pow(column - cx, 2) + Math.pow(row - cy, 2)) / (reach * reach);
+                            if (distance < 1) density[row * columns + column] += (1 - distance) * weight;
+                        }
+                    }
+                });
+
+                for (var i = 0; i < density.length; i++) {
+                    if (density[i] < (fine ? 0.05 : 0.16)) continue;
+
+                    var thickness = Math.min(1, density[i]) * (fine ? 1.1 : 2.1);
+                    var x = (i % columns) * rule;
+                    var y = Math.floor(i / columns) * rule;
+
+                    board.context.fillRect(x, y + Math.sin(x * 0.045 + y) * 0.7 - thickness / 2, rule + 0.3, thickness);
+                }
+            },
+        };
+    }
+
+    /*
+     * Gives somebody in an engraving an arm to wave, for a couple of seconds.
+     */
+    function waveArm(context, x, y, size, since) {
+        if (since > 2.4) return;
+
+        var raised = Math.min(1, since * 5, (2.4 - since) * 5);
+        var shoulder = 1.3 - raised * 2.1;
+        var elbow = shoulder - raised * (0.7 + Math.sin(since * 13) * 0.55);
+        var elbowX = x + Math.cos(shoulder) * size;
+        var elbowY = y + Math.sin(shoulder) * size;
+
+        context.save();
+        context.lineWidth = size * 0.42;
+        context.lineCap = context.lineJoin = 'round';
+        context.beginPath();
+        context.moveTo(x, y);
+        context.lineTo(elbowX, elbowY);
+        context.lineTo(elbowX + Math.cos(elbow) * size * 1.15, elbowY + Math.sin(elbow) * size * 1.15);
+        context.stroke();
+        context.restore();
+    }
+
+    /*
+     * Where the pointer is, measured from a scene's top left corner.
+     */
+    function pointerOver(element) {
+        var pointer = { x: -999, y: -999, moved: 0 };
+
+        var follow = function (e) {
+            var box = element.getBoundingClientRect();
+
+            pointer.moved = pointer.x > -999 ? e.clientY - box.top - pointer.y : 0;
+            pointer.x = e.clientX - box.left;
+            pointer.y = e.clientY - box.top;
+        };
+
+        window.addEventListener('pointermove', follow, { passive: true });
+
+        // A finger is only there for a moment, so let the tap linger and then forget it.
+        window.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'mouse') return;
+
+            follow(e);
+            pointer.tapped = true;
+            clearTimeout(pointer.leaving);
+            pointer.leaving = setTimeout(function () { pointer.x = pointer.y = -999; }, 700);
+        }, { passive: true });
+
+        return pointer;
+    }
+
+    /*
+     * How tall a cut-out is at any point along it, as a share of its width.
+     */
+    function outline(source) {
+        var image = new Image();
+        var heights = [];
+
+        image.onload = function () {
+            var sheet = document.createElement('canvas');
+            sheet.width = image.naturalWidth;
+            sheet.height = image.naturalHeight;
+
+            var context = sheet.getContext('2d');
+            context.drawImage(image, 0, 0);
+
+            var pixels = context.getImageData(0, 0, sheet.width, sheet.height).data;
+
+            for (var x = 0; x < sheet.width; x++) {
+                var y = 0;
+                while (y < sheet.height && pixels[(y * sheet.width + x) * 4 + 3] < 90) y++;
+                heights.push((sheet.height - y) / sheet.width);
+            }
+        };
+
+        image.src = source.replace(/^\s*url\(["']?|["']?\)\s*$/g, '');
+
+        return function (at) { return heights[Math.floor(at * heights.length)] || 0; };
+    }
+
+    /*
+     * A line of ground with a few stones in it, and long grass if you want it.
+     */
+    function ground(board) {
+        var noise = function (n) { return Math.abs(Math.sin(n * 127.1) * 43758.5) % 1; };
+        var level = function () { return board.height - 14; };
+
+        return {
+            draw: function () {
+                var context = board.context;
+
+                for (var row = 0; row < 3; row++) {
+                    context.beginPath();
+                    context.lineWidth = 1.2 - row * 0.2;
+
+                    for (var x = 0, on = true; x < board.width; on = !on) {
+                        var run = row ? (on ? 8 + noise(x + row) * 34 : 30 + noise(x + row * 9) * 90) : board.width;
+                        var y = level() + row * 5 + 0.5;
+
+                        if (on) {
+                            context.moveTo(x, y);
+                            context.lineTo(x + run, y);
+                        }
+
+                        x += run;
+                    }
+
+                    context.stroke();
+                }
+            },
+
+            grass: function () {
+                var bends = [];
+
+                return {
+                    draw: function (now, push) {
+                        var context = board.context;
+                        context.beginPath();
+                        context.lineWidth = 0.9;
+
+                        for (var i = 0, x = 0; x < board.width; i++, x += 4.5) {
+                            var root = x + noise(i) * 4;
+                            var clump = 0.5 + 0.5 * Math.sin(x * 0.013 + 1) * Math.sin(x * 0.031);
+                            var tall = 4 + clump * 13 * (0.5 + noise(i + 0.5) * 0.7);
+                            var breeze = Math.sin(now * 1.1 - x * 0.012) * 2.2 + Math.sin(now * 2.3 + i) * 0.5;
+
+                            bends[i] = (bends[i] || 0) + (push(root) * tall / 15 - (bends[i] || 0)) * 0.12;
+
+                            var tip = (noise(i + 0.2) - 0.5) * 6 + breeze * tall / 12 + bends[i];
+
+                            context.moveTo(root, level());
+                            context.quadraticCurveTo(root + tip * 0.2, level() - tall * 0.6, root + tip, level() - tall + Math.min(tall * 0.6, Math.abs(bends[i]) * 0.5));
+                        }
+
+                        context.stroke();
+                    },
+                };
+            },
+        };
+    }
+
+    /*
+     * The chimneys on the home page. They puff as your pointer goes by, and belch if you click.
+     */
+    var works = document.querySelector('[data-works]');
+
+    if (works) {
+        var sky = easel(works.querySelector('canvas'));
+        var smoke = engravedSmoke(sky, true);
+        var waft = { x: -999, y: -999, vx: 0, vy: 0 };
+        var chimneys = [[0.306, 0.56], [0.421, 0.05], [0.684, 0.55], [0.794, 0.29], [0.891, 0.44]];
+        var due = chimneys.map(function () { return Math.random() * 0.2; });
+        var belching = chimneys.map(function () { return 0; });
+
+        var stoke = function (e, seconds) {
+            var box = works.getBoundingClientRect();
+            if (e.target.closest('a') || e.clientX < box.left || e.clientY < box.top || e.clientY > box.bottom) return;
+
+            var at = (e.clientX - box.left) / box.width;
+            var distances = chimneys.map(function (chimney) { return Math.abs(chimney[0] - at); });
+            var nearest = distances.indexOf(Math.min.apply(null, distances));
+
+            belching[nearest] = Math.max(belching[nearest], seconds);
+        };
+
+        works.parentElement.addEventListener('pointermove', function (e) { stoke(e, 0.25); });
+        works.parentElement.addEventListener('click', function (e) { stoke(e, 0.9); });
+
+        window.addEventListener('pointermove', function (e) {
+            var box = works.querySelector('canvas').getBoundingClientRect();
+            var x = e.clientX - box.left;
+            var y = e.clientY - box.top;
+
+            if (waft.x > -999) {
+                waft.vx = Math.max(-60, Math.min(60, x - waft.x));
+                waft.vy = Math.max(-60, Math.min(60, y - waft.y));
+            }
+
+            waft.x = x;
+            waft.y = y;
+        }, { passive: true });
+
+        // Tap the smoke to blow it away.
+        window.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'mouse') return;
+
+            var box = works.querySelector('canvas').getBoundingClientRect();
+
+            waft = { x: e.clientX - box.left, y: e.clientY - box.top, vx: -50, vy: -30 };
+        }, { passive: true });
+
+        animate(works, function (delta, now, draw) {
+            var width = works.offsetWidth;
+            var height = works.offsetHeight;
+            var scale = Math.min(1, width / 560);
+            var breeze = (1 + Math.sin(now * 0.4) * 0.35) * scale;
+
+            chimneys.forEach(function (chimney, i) {
+                due[i] -= delta;
+                belching[i] -= delta;
+                if (due[i] > 0) return;
+
+                var belch = belching[i] > 0;
+
+                due[i] = belch ? 0.04 : 0.13 + Math.random() * 0.1;
+                smoke.puff(sky.width - width + chimney[0] * width, sky.height - height + chimney[1] * height, {
+                    vx: -9 * breeze - Math.random() * 3 * scale + (belch ? (Math.random() - 0.5) * 12 * scale : 0),
+                    vy: (-12 - Math.random() * 4) * scale * (belch ? 2 : 1),
+                    size: (belch ? 5 : 3.3) * scale,
+                    grow: (2.4 + Math.random()) * scale * (belch ? 2.2 : 1),
+                    life: (4 + Math.random() * 2) * Math.sqrt(scale),
+                    weight: 0.4,
+                });
+            });
+
+            smoke.step(delta, function (puff) {
+                var near = Math.max(0, 1 - Math.hypot(puff.x - waft.x, puff.y - waft.y) / 90);
+
+                return { x: -3 * breeze + waft.vx * near * 14, y: waft.vy * near * 14 };
+            });
+
+            waft.vx *= 0.9;
+            waft.vy *= 0.9;
+
+            if (!draw) return;
+            sky.clear();
+            smoke.draw();
+        });
+    }
+
+    /*
+     * The about page: a horse and cart plods along, and the Majesta's parked up until you floor it.
+     */
+    var road = document.querySelector('[data-road]');
+
+    if (road) {
+        var dust = easel(road.querySelector('canvas'));
+        var tyreSmoke = engravedSmoke(dust, true);
+        var verge = ground(dust);
+        var grass = verge.grass();
+        var hand = pointerOver(road);
+        var cartElement = road.querySelector('.cart');
+        var carElement = road.querySelector('.majesta');
+        var legs = ['.is-hind-near', '.is-fore-far', '.is-hind-far', '.is-fore-near'].map(function (leg) { return road.querySelector(leg); });
+        var edge = function () { return Math.max(24, (road.offsetWidth - 1088) / 2); };
+        var cart = { x: edge() + (road.offsetWidth - edge() * 2) * 0.1 };
+        var car = { x: -900, speed: 0, turned: 0, lean: 0, state: 'away', wait: 0.9 };
+
+        var floorIt = function () {
+            if (car.state === 'parked') car.state = 'leaving';
+        };
+
+        carElement.addEventListener('click', floorIt);
+
+        // Spook the horse and it rears up, then legs it, losing some coal on the way.
+        var spooked = 99;
+        var pace = 24;
+        var lumps = [];
+
+        cartElement.addEventListener('click', function () {
+            if (spooked < 1) return;
+
+            spooked = 0;
+
+            for (var i = 0; i < 9; i++) {
+                lumps.push({ x: cart.x + cartElement.offsetWidth * (0.15 + Math.random() * 0.35), y: dust.height - 14 - cartElement.offsetHeight * 0.85, vx: -20 - Math.random() * 70, vy: -60 - Math.random() * 90, size: 1.5 + Math.random() * 2, age: 0 });
+            }
+        });
+
+        if (reducedMotion) car = { x: road.offsetWidth - edge() - carElement.offsetWidth, speed: 0, turned: 0, lean: 0, state: 'still' };
+
+        animate(road, function (delta, now, draw) {
+            var width = road.offsetWidth;
+            var length = carElement.offsetWidth;
+            var before = car.speed;
+
+            if (car.state !== 'still') {
+                spooked += delta;
+                pace += ((spooked > 0.5 && spooked < 3.6 ? 190 : 24) - pace) * Math.min(1, delta * 2.5);
+                cart.x += (spooked < 0.5 ? 0 : pace) * delta;
+                if (cart.x > width) cart.x = -cartElement.offsetWidth;
+            }
+
+            if (car.state === 'away' && (car.wait -= delta) < 0) {
+                car.x = -length - 60;
+                car.state = 'arriving';
+            }
+
+            if (car.state === 'arriving') {
+                var left = width - edge() - length - car.x;
+                car.speed = Math.min(560, Math.sqrt(Math.max(0, 2 * 200 * left)));
+
+                if (left < 1) {
+                    car.speed = 0;
+                    car.state = 'parked';
+                }
+            }
+
+            if (car.state === 'leaving') {
+                car.speed += 320 * delta;
+
+                if (car.speed < 220) {
+                    for (var i = 0; i < 1; i++) {
+                        tyreSmoke.puff(car.x + length * 0.22, dust.height - 22, {
+                            vx: car.speed * 0.25 - 20 - Math.random() * 70,
+                            vy: -6 - Math.random() * 34,
+                            size: 4,
+                            grow: 14 + Math.random() * 16,
+                            life: 1 + Math.random() * 2,
+                            weight: 0.16,
+                        });
+                    }
+                }
+
+                if (car.x > width + 80) {
+                    car.speed = 0;
+                    car.state = 'away';
+                    car.wait = 3;
+                }
+            }
+
+            car.x += car.speed * delta;
+            car.turned += car.speed * delta / (length * 0.0684);
+            car.lean += ((delta ? (car.speed - before) / delta : 0) / 780 - car.lean) * 0.12;
+
+            lumps = lumps.filter(function (lump) {
+                lump.vy += 420 * delta;
+                lump.x += lump.vx * delta;
+                lump.y += lump.vy * delta;
+
+                if (lump.y > dust.height - 15 - lump.size) {
+                    lump.y = dust.height - 15 - lump.size;
+                    lump.vy *= -0.35;
+                    lump.vx *= 0.6;
+                }
+
+                return (lump.age += delta) < 5;
+            });
+
+            tyreSmoke.step(delta);
+            if (!draw) return;
+
+            var rear = spooked < 0.6 ? Math.sin(Math.PI * spooked / 0.6) * -11 : 0;
+
+            cartElement.style.transform = 'translate(' + cart.x.toFixed(1) + 'px, ' + (Math.abs(Math.sin(cart.x * 0.14)) * -1.2).toFixed(2) + 'px) rotate(' + rear.toFixed(2) + 'deg)';
+            carElement.style.transform = 'translateX(' + car.x.toFixed(1) + 'px) rotate(' + Math.max(-1, Math.min(1, -car.lean)).toFixed(2) + 'deg)';
+
+            legs.forEach(function (leg, i) {
+                leg.style.setProperty('--swing', (Math.sin(cart.x * 0.14 + i * Math.PI / 2) * 13).toFixed(1) + 'deg');
+            });
+
+            road.querySelector('[data-cart-wheel]').setAttribute('transform', 'rotate(' + (cart.x * 2).toFixed(1) + ')');
+
+            road.querySelectorAll('[data-car-wheel]').forEach(function (wheel) {
+                wheel.setAttribute('transform', 'rotate(' + (car.turned * 57.3 % 360).toFixed(1) + ')');
+            });
+
+            dust.clear();
+            tyreSmoke.draw();
+            verge.draw();
+
+            lumps.forEach(function (lump) {
+                dust.context.globalAlpha = Math.min(1, 5 - lump.age);
+                dust.context.beginPath();
+                dust.context.ellipse(lump.x, lump.y, lump.size * 1.25, lump.size, lump.x * 0.1, 0, 7);
+                dust.context.fill();
+            });
+
+            dust.context.globalAlpha = 1;
+
+            grass.draw(now, function (x) {
+                // The grass parts round your pointer, and the car drags it along.
+                var brush = hand.y > 70 ? (x - hand.x) / 34 : 9;
+                var gap = (x - car.x - length * 0.4) / (length * 0.5);
+
+                return Math.sign(brush) * Math.exp(-brush * brush) * 15 + Math.exp(-gap * gap) * Math.min(1, car.speed / 420) * 16;
+            });
+        });
+    }
+
+    /*
+     * The blog's narrowboat. Run your pointer through the water, say hello to the boatman
+     * or go after the fish.
+     */
+    var canal = document.querySelector('[data-canal]');
+
+    if (canal) {
+        var cut = easel(canal.querySelector('canvas'));
+        var stove = engravedSmoke(cut);
+        var boatElement = canal.querySelector('.boat');
+        var boat = { x: Math.max(24, (canal.offsetWidth - 1088) / 2) + Math.min(160, canal.offsetWidth * 0.06), due: 0 };
+        var ripples = [];
+
+        var ripple = function (e) {
+            var box = canal.getBoundingClientRect();
+            var x = e.clientX - box.left;
+            var y = e.clientY - box.top;
+            var latest = ripples[ripples.length - 1];
+
+            if (y < box.height - 50 || (latest && Math.hypot(latest.x - x, latest.y - y) < 26)) return;
+
+            ripples.push({ x: x, y: y, age: 0 });
+            if (ripples.length > 12) ripples.shift();
+        };
+
+        canal.addEventListener('pointermove', ripple);
+        canal.addEventListener('pointerdown', ripple);
+
+        var fishes = [];
+        var waving = -2;
+        var rocking = 0;
+        var tooting = 0;
+
+        var sayHello = function () {
+            if (waving > 2.4) waving = 0;
+        };
+
+        boatElement.addEventListener('pointerenter', sayHello);
+
+        boatElement.addEventListener('click', function () {
+            sayHello();
+            rocking = 1;
+            tooting = 0.7;
+        });
+
+        canal.addEventListener('click', function (e) {
+            var box = canal.getBoundingClientRect();
+            var depth = e.clientY - box.bottom + 48;
+
+            if (depth > 0) fishes.push({ from: e.clientX - box.left, depth: Math.min(34, depth), age: 0, way: Math.random() < 0.5 ? -1 : 1 });
+        });
+
+        animate(canal, function (delta, now, draw) {
+            var surface = cut.height - 48;
+            var length = boatElement.offsetWidth;
+
+            boat.x += 22 * delta;
+            if (boat.x > cut.width) boat.x = -length;
+
+            rocking *= Math.pow(0.4, delta);
+            waving += delta;
+            tooting -= delta;
+
+            var bob = Math.sin(now * 1.3) * 1.1 + Math.sin(now * 5) * rocking * 1.6;
+            var tilt = Math.sin(now * 0.9) * 0.18 + Math.sin(now * 4.2) * rocking * 1.3;
+
+            if ((boat.due -= delta) < 0) {
+                var toot = tooting > 0;
+
+                boat.due = toot ? 0.05 : 0.16;
+                stove.puff(boat.x + length * 0.265, surface - length * 0.126 + bob, { vx: -9, vy: (-13 - Math.random() * 5) * (toot ? 2 : 1), size: toot ? 4 : 2.5, grow: toot ? 6 : 3.6, life: toot ? 2.4 : 3.6, weight: 0.6 });
+            }
+
+            fishes = fishes.filter(function (fish) {
+                var before = fish.age;
+                fish.age += delta;
+
+                // A splash on the way out and another on the way back in.
+                if (before < 0.08 && fish.age >= 0.08) ripples.push({ x: fish.from, y: surface + fish.depth, age: 0 });
+                if (before < 1 && fish.age >= 1) ripples.push({ x: fish.from + fish.way * 54, y: surface + fish.depth, age: 0 });
+
+                return fish.age < 1;
+            });
+
+            stove.step(delta);
+
+            ripples = ripples.filter(function (ripple) { return (ripple.age += delta) < 2.4; });
+
+            if (!draw) return;
+
+            boatElement.style.transform = 'translate(' + boat.x.toFixed(1) + 'px, ' + bob.toFixed(2) + 'px) rotate(' + tilt.toFixed(3) + 'deg)';
+
+            cut.clear();
+            stove.draw();
+
+            var ink = cut.context.strokeStyle;
+            var lean = tilt * Math.PI / 180;
+
+            // The boat turns about its middle, so the boatman's shoulder has to go with it.
+            cut.context.strokeStyle = cut.context.fillStyle = getComputedStyle(boatElement).backgroundColor;
+            waveArm(cut.context, boat.x + length * 0.079 + lean * length * 0.02, surface - length * 0.0983 + bob - lean * length * 0.42, length * 0.0165, Math.max(0, waving) || 99);
+
+            fishes.forEach(function (fish) {
+                var arc = fish.age * Math.PI;
+
+                cut.context.save();
+                cut.context.translate(fish.from + fish.way * fish.age * 54, surface + fish.depth - Math.sin(arc) * (fish.depth + 22));
+                cut.context.scale(fish.way, 1);
+                cut.context.rotate(-Math.cos(arc) * 1.1);
+                cut.context.beginPath();
+                cut.context.moveTo(9, 0);
+                cut.context.quadraticCurveTo(3, -5, -5, -0.8);
+                cut.context.lineTo(-10, -4 + Math.sin(fish.age * 40) * 1.5);
+                cut.context.lineTo(-8.4, 0);
+                cut.context.lineTo(-10, 4 + Math.sin(fish.age * 40) * 1.5);
+                cut.context.lineTo(-5, 0.8);
+                cut.context.quadraticCurveTo(3, 4.4, 9, 0);
+
+                // Outlined in the page colour so it stands out against the boat.
+                cut.context.lineWidth = 3;
+                cut.context.strokeStyle = getComputedStyle(document.body).backgroundColor;
+                cut.context.stroke();
+                cut.context.fill();
+                cut.context.beginPath();
+                cut.context.arc(5, -0.9, 0.8, 0, 7);
+                cut.context.fillStyle = cut.context.strokeStyle;
+                cut.context.fill();
+                cut.context.restore();
+            });
+
+            cut.context.strokeStyle = cut.context.fillStyle = ink;
+
+            for (var row = 0; row < 10; row++) {
+                var y = surface + 2 + row * 4.6;
+                var drawing = false;
+
+                // Thinner and fainter the deeper it gets.
+                cut.context.beginPath();
+                cut.context.globalAlpha = 0.62 - row * 0.045;
+                cut.context.lineWidth = 1.1 - row * 0.05;
+
+                for (var x = 0; x <= cut.width; x += 5) {
+                    var wave = Math.sin(x * 0.021 + now * 0.7 + row * 1.9) + Math.sin(x * 0.053 - now * 1.1 + row * 4.3) * 0.8;
+
+                    // It's choppier just behind the boat.
+                    var astern = boat.x + 20 - x;
+                    if (astern > 0 && astern < 260) wave += Math.sin(x * 0.16 + now * 5 + row) * (1 - astern / 260) * 1.2;
+
+                    var lift = 0;
+
+                    ripples.forEach(function (ripple) {
+                        var distance = Math.hypot(x - ripple.x, (y - ripple.y) * 2.6);
+                        var ring = Math.exp(-Math.pow((distance - ripple.age * 62) / 11, 2)) * (1 - ripple.age / 2.4);
+
+                        lift += ring * 3.4;
+                        wave += ring * 2.4;
+                    });
+
+                    if (row > 0 && wave < 0.15) {
+                        drawing = false;
+                        continue;
+                    }
+
+                    cut.context[drawing ? 'lineTo' : 'moveTo'](x, y + Math.sin(x * 0.05 + now * 1.6 + row) * (row ? 0.9 : 0.4) - lift);
+                    drawing = true;
+                }
+
+                cut.context.stroke();
+            }
+
+            cut.context.globalAlpha = 1;
+        });
+    }
+
+    /*
+     * The portfolio train rolls past at its own pace, and slows up when you go for a wagon.
+     */
+    var train = document.querySelector('[data-train]');
+
+    if (train) {
+        var trainSet = train.querySelector('.train-set');
+        var trainSpeed = 22;
+        var travelled = window.innerWidth > 900 || reducedMotion ? 0 : window.innerWidth * -0.16;
+
+        var engine = train.querySelector('.engine');
+        var whistled = 99;
+
+        // Sound the whistle: off it goes, and the birds aren't keen.
+        engine.addEventListener('click', function () {
+            whistled = 0;
+            trainSpeed = 120;
+        });
+
+        // Tabbing to a wagon that's off the screen brings it round.
+        train.addEventListener('focusin', function (e) {
+            train.scrollLeft = 0;
+
+            var box = e.target.getBoundingClientRect();
+
+            if (box.left < 0 || box.right > window.innerWidth) travelled += window.innerWidth / 2 - box.left;
+        });
+
+        animate(train, function (delta) {
+            if (reducedMotion) return;
+
+            var busy = train.querySelector('.wagon:hover, .wagon:focus-visible');
+            var nose = trainSet.offsetLeft + trainSet.offsetWidth;
+            var length = nose - trainSet.lastElementChild.offsetLeft - trainSet.offsetLeft;
+
+            trainSpeed += ((busy ? 0 : 22) - trainSpeed) * Math.min(1, delta * (busy ? 5 : 1.1));
+            travelled += trainSpeed * delta;
+            if (nose + travelled - length > train.offsetWidth) travelled = -nose;
+
+            trainSet.style.transform = 'translateX(' + travelled.toFixed(1) + 'px)';
+        });
+    }
+
+    /*
+     * Telegraph wires over the railway. They twang if you touch them, and the birds don't like it.
+     */
+    if (train) {
+        var line = easel(train.querySelector('canvas'));
+        var embankment = ground(line);
+        var finger = pointerOver(train);
+        var span = 236;
+        var plucks = {};
+        var steam = engravedSmoke(line);
+        var above = null;
+        var birds = [[0.3, 0, 0.35], [0.3, 0, 0.42], [0.3, 1, 0.7], [0.62, 0, 0.5], [0.62, 1, 0.28], [0.62, 1, 0.34], [0.85, 0, 0.6]].map(function (perch, i) {
+            return { along: perch[0], wire: perch[1], at: perch[2], away: 0, side: i % 2 ? 1 : -1, seed: i * 1.7 };
+        });
+
+        var firstPole = function () { return (line.width / 2) % span - span * 1.5; };
+
+        // How high a wire hangs, part way along a span, including any twang left in it.
+        var wireAt = function (index, wire, at, now) {
+            var pluck = plucks[index + ':' + wire];
+            var twang = 0;
+
+            if (pluck) {
+                var since = now - pluck.at;
+                twang = Math.sin(Math.PI * at) * pluck.by * Math.exp(-since * 1.9) * Math.cos(since * 26);
+            }
+
+            return line.height - 122 + wire * 9 + 4 * at * (1 - at) * 17 + Math.sin(now * 0.9 + index + wire) * Math.sin(Math.PI * at) * 0.7 + twang;
+        };
+
+        var rolling = [].map.call(train.querySelectorAll('.engine, .wagon'), function (car) {
+            return { element: car, outline: outline(getComputedStyle(car).getPropertyValue('--part') || getComputedStyle(car, '::before').getPropertyValue('--part')) };
+        });
+
+        // How much of a pole the train is standing in front of.
+        var behindTrain = function (x) {
+            var left = train.getBoundingClientRect().left;
+            var hidden = 0;
+
+            rolling.forEach(function (car) {
+                var box = car.element.getBoundingClientRect();
+                var at = (x + left - box.left) / box.width;
+
+                if (at > 0 && at < 1) hidden = Math.max(hidden, car.outline(at) * box.width);
+            });
+
+            return hidden;
+        };
+
+        animate(train, function (delta, now, draw) {
+            // Crossing a wire plucks it.
+            var index = Math.floor((finger.x - firstPole()) / span);
+            var at = (finger.x - firstPole()) / span - index;
+            var side = [0, 1, 2].map(function (wire) { return finger.y > wireAt(index, wire, at, 1e6 + now); });
+
+            if (above && above.index === index) {
+                side.forEach(function (below, wire) {
+                    if (below !== above.side[wire]) plucks[index + ':' + wire] = { at: now, by: Math.max(-6, Math.min(6, finger.moved || 4)) };
+                });
+            }
+
+            above = { index: index, side: side };
+
+            if (finger.tapped) {
+                finger.tapped = false;
+
+                [0, 1, 2].forEach(function (wire) {
+                    if (Math.abs(finger.y - wireAt(index, wire, at, now)) < 24) plucks[index + ':' + wire] = { at: now, by: 6 - wire };
+                });
+            }
+
+            birds.forEach(function (bird) {
+                bird.index = Math.round((bird.along * line.width - firstPole()) / span - 0.5);
+                bird.x = firstPole() + (bird.index + bird.at) * span;
+                bird.y = wireAt(bird.index, bird.wire, bird.at, now);
+
+                if (!bird.away && (Math.hypot(finger.x - bird.x, finger.y - bird.y) < 46 || (whistled > bird.seed * 0.05 && whistled < 0.7))) bird.away = 0.001;
+                if (bird.away) bird.away += delta;
+                if (bird.away > 8) bird.away = 0;
+            });
+
+            var cab = engine.getBoundingClientRect();
+            var cabX = cab.left - train.getBoundingClientRect().left;
+            var cabY = line.height - 14 - cab.width * 178 / 440;
+
+            whistled += delta;
+
+            if (whistled < 0.8) {
+                steam.puff(cabX + cab.width * 0.886, cabY, { vx: -10 - Math.random() * 20, vy: -50 - Math.random() * 25, size: 4, grow: 13, life: 1.3 + Math.random() * 0.7, weight: 0.5 });
+            }
+
+            steam.step(delta);
+
+            if (!draw) return;
+
+            line.clear();
+            steam.draw();
+            embankment.draw();
+            waveArm(line.context, cabX + cab.width * 0.368, cabY + cab.width * 0.155, cab.width * 0.036, whistled);
+
+            var context = line.context;
+            var foot = line.height - 14;
+
+            for (var pole = 0, x = firstPole(); x < line.width + span; pole++, x += span) {
+                context.lineWidth = 2.2;
+                context.beginPath();
+                context.moveTo(x, foot - behindTrain(x));
+                context.lineTo(x, line.height - 132);
+                context.stroke();
+
+                context.lineWidth = 1.3;
+                context.beginPath();
+
+                for (var wire = 0; wire < 3; wire++) {
+                    context.moveTo(x - 8 + wire, line.height - 121 + wire * 9);
+                    context.lineTo(x + 8 - wire, line.height - 121 + wire * 9);
+                }
+
+                context.stroke();
+                context.lineWidth = 0.9;
+                context.beginPath();
+
+                for (var strand = 0; strand < 3; strand++) {
+                    for (var step = 0; step <= 24; step++) {
+                        context[step ? 'lineTo' : 'moveTo'](x + span * step / 24, wireAt(pole, strand, step / 24, now));
+                    }
+                }
+
+                context.stroke();
+            }
+
+            birds.forEach(function (bird) {
+                // Off in a loop, then back down to the same spot.
+                var trip = bird.away / 8;
+                var flap = Math.sin(now * 17 + bird.seed);
+                var loop = Math.sin(Math.PI * trip);
+
+                context.save();
+                context.translate(bird.x + bird.side * loop * (150 + bird.seed * 22) + Math.sin(trip * 12 + bird.seed) * loop * 22, bird.y - loop * (40 + bird.seed * 5));
+                context.scale(Math.cos(Math.PI * trip) < 0 ? -bird.side : bird.side, 1);
+
+                if (bird.away) {
+                    context.lineWidth = 1.4;
+                    context.beginPath();
+                    context.moveTo(-8, -3 - flap * 5);
+                    context.quadraticCurveTo(-3, -5, 0, -2);
+                    context.quadraticCurveTo(3, -5, 8, -3 - flap * 5);
+                    context.stroke();
+                } else {
+                    context.rotate(Math.sin(now * 0.7 + bird.seed * 3) > 0.93 ? 0.35 : 0);
+                    context.beginPath();
+                    context.ellipse(0, -4, 3, 4.3, 0.45, 0, 7);
+                    context.ellipse(1.9, -8.4, 2, 2, 0, 0, 7);
+                    context.moveTo(3.6, -9);
+                    context.lineTo(6.2, -8.2);
+                    context.lineTo(3.6, -7.6);
+                    context.moveTo(-1, -2.5);
+                    context.lineTo(-4.4, 4);
+                    context.lineTo(-2, 3.4);
+                    context.lineTo(1, -1);
+                    context.fill();
+                }
+
+                context.restore();
+            });
+        });
+    }
+
+    /*
+     * On the CV, one cage goes down the pit as the other comes up.
+     */
+    var pit = document.querySelector('[data-pit]');
+
+    if (pit) {
+        var cages = pit.querySelectorAll('[data-cage]');
+        var wheels = document.querySelectorAll('[data-wheel]');
+        var jobs = pit.querySelectorAll('.cv-row');
+        var tunnels = pit.querySelectorAll('[data-tunnel]');
+
+        // Give anybody down there a poke and they jump.
+        pit.querySelectorAll('[data-tunnel], [data-cage]').forEach(function (poked) {
+            poked.addEventListener('click', function () { poked.classList.add('is-poked'); });
+            poked.addEventListener('animationend', function () { poked.classList.remove('is-poked'); });
+        });
+
+        onScroll(function () {
+            var box = pit.getBoundingClientRect();
+            var top = 24;
+            var bottom = box.height - 110;
+            var depth = Math.min(bottom, Math.max(top, window.innerHeight * 0.5 - box.top));
+
+            cages[0].style.setProperty('--depth', depth + 'px');
+            cages[1].style.setProperty('--depth', top + bottom - depth + 'px');
+            wheels[0].style.setProperty('--turn', depth / 45 + 'rad');
+            wheels[1].style.setProperty('--turn', -depth / 45 + 'rad');
+
+            var narrow = window.innerWidth <= 900;
+
+            jobs.forEach(function (job, i) {
+                var row = job.getBoundingClientRect();
+                var cage = box.top + depth + 28;
+
+                var current = cage >= row.top && cage < row.bottom;
+
+                job.classList.toggle('is-current', current);
+                tunnels[i].classList.toggle('is-lit', current);
+                tunnels[i].style.setProperty('--level', ((narrow ? row.bottom - tunnels[i].offsetHeight : row.top + row.height / 2 - 35) - box.top).toFixed(0) + 'px');
+            });
+        });
+    }
+
+    /*
+     * On the 404 page your pointer is the lamp. It swings on its own until you move.
+     */
+    var lost = document.querySelector('[data-lamp]');
+
+    if (lost) {
+        var dark = lost.querySelector('.lost-pit');
+        var target = null;
+        var rest = window.innerWidth > 900 ? { x: 0.72, y: 0.42 } : { x: 0.55, y: 0.82 };
+        var lamp = { x: dark.offsetWidth * rest.x, y: dark.offsetHeight * rest.y };
+
+        var light = function () {
+            dark.style.setProperty('--x', lamp.x.toFixed(1) + 'px');
+            dark.style.setProperty('--y', lamp.y.toFixed(1) + 'px');
+        };
+
+        var swing = function (now) {
+            var to = target || {
+                x: dark.offsetWidth * (rest.x + Math.sin(now / 2600) * 0.14),
+                y: dark.offsetHeight * (rest.y + Math.cos(now / 1900) * 0.06),
+            };
+
+            lamp.x += (to.x - lamp.x) * 0.09;
+            lamp.y += (to.y - lamp.y) * 0.09;
+            light();
+            requestAnimationFrame(swing);
+        };
+
+        light();
+
+        lost.addEventListener('pointermove', function (e) {
+            var box = dark.getBoundingClientRect();
+            target = { x: e.clientX - box.left, y: e.clientY - box.top };
+
+            if (reducedMotion) {
+                lamp = target;
+                light();
+            }
+        });
+
+        if (!reducedMotion) requestAnimationFrame(swing);
+    }
+
+    /*
      * Lightbox for the photos on the about page.
      */
     document.querySelectorAll('.lightbox-img').forEach(function (img) {

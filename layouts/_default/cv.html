@@ -1,8 +1,15 @@
 {{- define "main" }}
 
-<header class="page-intro">
+<header class="page-intro has-headgear">
   <span class="label">{{ .Title }}</span>
   <h1 class="page-intro-title">{{ .Params.intro | safeHTML }}</h1>
+  <div class="headgear" aria-hidden="true">
+    <svg viewBox="0 0 1000 688" fill="none" stroke="currentColor" stroke-width="4">
+      <g transform="translate(297 157)"><g class="winding-wheel" data-wheel><circle r="132" stroke-width="9"/><circle r="121" stroke-width="3"/><circle r="15" stroke-width="8"/><path d="M0 0L124 0"/><path d="M0 0L115 47"/><path d="M0 0L88 88"/><path d="M0 0L47 115"/><path d="M0 0L0 124"/><path d="M0 0L-47 115"/><path d="M0 0L-88 88"/><path d="M0 0L-115 47"/><path d="M0 0L-124 0"/><path d="M0 0L-115 -47"/><path d="M0 0L-88 -88"/><path d="M0 0L-47 -115"/><path d="M0 0L-0 -124"/><path d="M0 0L47 -115"/><path d="M0 0L88 -88"/><path d="M0 0L115 -47"/></g></g>
+      <g transform="translate(702 153)"><g class="winding-wheel" data-wheel><circle r="132" stroke-width="9"/><circle r="121" stroke-width="3"/><circle r="15" stroke-width="8"/><path d="M0 0L124 0"/><path d="M0 0L115 47"/><path d="M0 0L88 88"/><path d="M0 0L47 115"/><path d="M0 0L0 124"/><path d="M0 0L-47 115"/><path d="M0 0L-88 88"/><path d="M0 0L-115 47"/><path d="M0 0L-124 0"/><path d="M0 0L-115 -47"/><path d="M0 0L-88 -88"/><path d="M0 0L-47 -115"/><path d="M0 0L-0 -124"/><path d="M0 0L47 -115"/><path d="M0 0L88 -88"/><path d="M0 0L115 -47"/></g></g>
+      <path d="M431 157V688M839 153V688M182 92L0 262" stroke-width="5"/>
+    </svg>
+  </div>
 </header>
 
 {{- with .Params.summary }}
@@ -12,7 +19,21 @@
 </section>
 {{- end }}
 
-<section class="section">
+<section class="section cv-experience" data-pit>
+  <div class="pit" aria-hidden="true">
+    <div class="shaft"><div class="cage" data-cage><i class="miner"></i></div></div>
+    <div class="shaft"><div class="cage" data-cage><i class="tub"></i></div></div>
+    {{- $people := dict "shoppers" (slice "shopper" "shopper-two") "mates" (slice "mate" "mate-two") "gaffer" (slice "gaffer" "whip") "lad" (slice "coal" "lad" "pick") }}
+    {{- range .Params.experience }}
+    <div class="tunnel is-{{ .tunnel }}" data-tunnel>
+      {{- if eq .tunnel "cart" }}
+      {{- partial "cart.html" . }}
+      {{- else }}
+      <div class="people">{{ range index $people .tunnel }}<i class="is-{{ . }}" style="--part: url(/images/pit/{{ . }}.webp)"></i>{{ end }}</div>
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
   <h2 class="label">Experience</h2>
   <ul class="post-list">
     {{- range .Params.experience }}

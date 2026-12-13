@@ -3,9 +3,22 @@
 {{- $confidential := where .Params.projects "status" "confidential" }}
 {{- $archived := where .Params.projects "status" "archived" }}
 
-<header class="page-intro">
+<header class="page-intro has-train">
   <span class="label">{{ .Title }}</span>
   <h1 class="page-intro-title">{{ .Params.intro | safeHTML }}</h1>
+
+  <nav class="train" aria-label="Projects" data-train>
+    <canvas aria-hidden="true"></canvas>
+    <div class="train-set">
+      <span class="engine" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      {{- range slice (dict "projects" $live "load" "full") (dict "projects" $confidential "load" "sheeted") (dict "projects" $archived "load" "empty") }}
+      {{- $load := .load }}
+      {{- range .projects }}
+      <a href="#{{ urlize .name }}" class="wagon is-{{ $load }}"><span>{{ .name }}</span></a>
+      {{- end }}
+      {{- end }}
+    </div>
+  </nav>
 </header>
 
 {{- with .Params.currently }}
@@ -26,7 +39,7 @@
   <h2 class="label">Live</h2>
   <ul class="project-grid">
     {{- range $live }}
-    <li>
+    <li id="{{ urlize .name }}">
       <a href="{{ .url }}" class="project-card" target="_blank" rel="noopener">
         <span class="project-name">{{ .name }}</span>
         <span class="project-description">{{ .description }}</span>
@@ -49,7 +62,7 @@
   {{- end }}
   <ul class="project-grid">
     {{- range . }}
-    <li>
+    <li id="{{ urlize .name }}">
       <div class="project-card is-static">
         <span class="project-name">{{ .name }}</span>
         <span class="project-description">{{ .description }}</span>
@@ -72,7 +85,7 @@
   {{- end }}
   <ul class="post-list">
     {{- range $archived }}
-    <li>
+    <li id="{{ urlize .name }}">
       <a href="{{ .url }}" class="post-row" target="_blank" rel="noopener">
         <span class="post-row-body">
           <span class="post-row-title">{{ .name }}</span>
