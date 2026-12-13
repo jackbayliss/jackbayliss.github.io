@@ -1056,6 +1056,16 @@
         var boatElement = canal.querySelector('.boat');
         var boat = { x: Math.max(24, (canal.offsetWidth - 1088) / 2) + Math.min(160, canal.offsetWidth * 0.06), due: 0 };
         var ripples = [];
+        var depth = function () { return Math.round(boatElement.offsetWidth * 0.139); };
+
+        // Bulrushes on the near side, where the bank would be.
+        var rushes = [[0.035, 9], [0.9, 6]].reduce(function (all, clump) {
+            for (var i = 0; i < clump[1]; i++) {
+                all.push({ at: clump[0], x: (i - clump[1] / 2) * 7 + Math.random() * 5, tall: 26 + Math.random() * 30, lean: (i / clump[1] - 0.5) * 16, head: i % 3 === 1 });
+            }
+
+            return all;
+        }, []);
 
         var ripple = function (e) {
             var box = canal.getBoundingClientRect();
@@ -1063,7 +1073,7 @@
             var y = e.clientY - box.top;
             var latest = ripples[ripples.length - 1];
 
-            if (y < box.height - 50 || (latest && Math.hypot(latest.x - x, latest.y - y) < 26)) return;
+            if (y < box.height - depth() - 2 || (latest && Math.hypot(latest.x - x, latest.y - y) < 26)) return;
 
             ripples.push({ x: x, y: y, age: 0 });
             if (ripples.length > 12) ripples.shift();
@@ -1091,14 +1101,15 @@
 
         canal.addEventListener('click', function (e) {
             var box = canal.getBoundingClientRect();
-            var depth = e.clientY - box.bottom + 48;
+            var under = e.clientY - box.bottom + depth();
 
-            if (depth > 0) fishes.push({ from: e.clientX - box.left, depth: Math.min(34, depth), age: 0, way: Math.random() < 0.5 ? -1 : 1 });
+            if (under > 0) fishes.push({ from: e.clientX - box.left, depth: Math.min(depth() - 14, under), age: 0, way: Math.random() < 0.5 ? -1 : 1 });
         });
 
         animate(canal, function (delta, now, draw) {
-            var surface = cut.height - 48;
+            var surface = cut.height - depth();
             var length = boatElement.offsetWidth;
+            var keel = cut.height - length * 0.065;
 
             boat.x += 22 * delta;
             if (boat.x > cut.width) boat.x = -length;
@@ -1114,7 +1125,7 @@
                 var toot = tooting > 0;
 
                 boat.due = toot ? 0.05 : 0.16;
-                stove.puff(boat.x + length * 0.265, surface - length * 0.126 + bob, { vx: -9, vy: (-13 - Math.random() * 5) * (toot ? 2 : 1), size: toot ? 4 : 2.5, grow: toot ? 6 : 3.6, life: toot ? 2.4 : 3.6, weight: 0.6 });
+                stove.puff(boat.x + length * 0.265, keel - length * 0.126 + bob, { vx: -9, vy: (-13 - Math.random() * 5) * (toot ? 2 : 1), size: toot ? 4 : 2.5, grow: toot ? 6 : 3.6, life: toot ? 2.4 : 3.6, weight: 0.6 });
             }
 
             fishes = fishes.filter(function (fish) {
@@ -1143,8 +1154,8 @@
             var lean = tilt * Math.PI / 180;
 
             // The boat turns about its middle, so the boatman's shoulder has to go with it.
-            cut.context.strokeStyle = cut.context.fillStyle = getComputedStyle(boatElement).backgroundColor;
-            waveArm(cut.context, boat.x + length * 0.079 + lean * length * 0.02, surface - length * 0.0983 + bob - lean * length * 0.42, length * 0.0165, Math.max(0, waving) || 99);
+            cut.context.strokeStyle = cut.context.fillStyle = getComputedStyle(boatElement).color;
+            waveArm(cut.context, boat.x + length * 0.079 + lean * length * 0.02, keel - length * 0.0983 + bob - lean * length * 0.42, length * 0.0165, Math.max(0, waving) || 99);
 
             fishes.forEach(function (fish) {
                 var arc = fish.age * Math.PI;
@@ -1176,8 +1187,9 @@
 
             cut.context.strokeStyle = cut.context.fillStyle = ink;
 
-            for (var row = 0; row < 10; row++) {
+            for (var row = 0; surface + 2 + row * 4.6 < cut.height; row++) {
                 var y = surface + 2 + row * 4.6;
+                var beyond = y < keel + bob;
                 var drawing = false;
 
                 // Thinner and fainter the deeper it gets.
@@ -1202,7 +1214,10 @@
                         wave += ring * 2.4;
                     });
 
-                    if (row > 0 && wave < 0.15) {
+                    // You can't see the water on the far side of the boat.
+                    var behind = beyond && x > boat.x + length * 0.035 && x < boat.x + length * 0.97;
+
+                    if (behind || (row > 0 && wave < 0.15)) {
                         drawing = false;
                         continue;
                     }
@@ -1215,6 +1230,28 @@
             }
 
             cut.context.globalAlpha = 1;
+
+            rushes.forEach(function (rush) {
+                var root = rush.at * cut.width + rush.x;
+                var sway = rush.lean + Math.sin(now * 0.9 - root * 0.01) * 3 + Math.sin(now * 2.1 + rush.x) * 0.6;
+                var tip = cut.height - rush.tall;
+
+                cut.context.beginPath();
+                cut.context.lineWidth = 1.3;
+                cut.context.moveTo(root, cut.height);
+                cut.context.quadraticCurveTo(root + sway * 0.2, cut.height - rush.tall * 0.6, root + sway, tip);
+                cut.context.stroke();
+
+                if (!rush.head) return;
+
+                cut.context.beginPath();
+                cut.context.lineWidth = 4;
+                cut.context.lineCap = 'round';
+                cut.context.moveTo(root + sway * 0.94, tip + 4);
+                cut.context.lineTo(root + sway * 0.72, tip + 14);
+                cut.context.stroke();
+                cut.context.lineCap = 'butt';
+            });
         });
     }
 

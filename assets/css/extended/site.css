@@ -1631,24 +1631,49 @@ button#theme-toggle {
 .has-canal {
     position: relative;
     margin-bottom: 88px;
-    padding-bottom: 190px;
+    padding-bottom: 230px;
 }
 
 .canal {
-    height: 150px;
+    height: 220px;
     color: color-mix(in srgb, var(--primary) 50%, var(--theme));
 }
 
+/* The boat goes through the bridge, so the far side is behind it and the near side in front. */
+
 .boat {
+    --span: 100%;
+    --ink: color-mix(in srgb, var(--primary) 70%, var(--theme));
+    --part: url(/images/pit/boat.webp);
+    --fill: url(/images/pit/boat-fill.webp);
+
     position: absolute;
-    bottom: 46px;
+    bottom: 28px;
     left: 0;
     width: 430px;
     aspect-ratio: 900 / 138;
-    background: color-mix(in srgb, var(--primary) 70%, var(--theme));
-    -webkit-mask: url(/images/pit/boat.webp) center / 100% 100%;
-    mask: url(/images/pit/boat.webp) center / 100% 100%;
+    color: var(--ink);
     will-change: transform;
+}
+
+.bridge {
+    --span: 100%;
+    --ink: color-mix(in srgb, var(--primary) 44%, var(--theme));
+    --part: url(/images/pit/bridge.webp);
+    --fill: url(/images/pit/bridge-fill.webp);
+
+    position: absolute;
+    right: max(-250px, calc(50vw - 800px));
+    bottom: 0;
+    width: 790px;
+    aspect-ratio: 790 / 212;
+    pointer-events: none;
+}
+
+.bridge.is-far {
+    --ink: color-mix(in srgb, var(--primary) 36%, var(--theme));
+    --part: url(/images/pit/bridge-far.webp);
+    --fill: url(/images/pit/bridge-far-fill.webp);
 }
 
 /* Portfolio: a train with a wagon for every project */
@@ -2103,10 +2128,26 @@ main:has(.lost) + .site-footer {
 
     .page-intro.has-canal {
         margin-bottom: 72px;
-        padding-bottom: 160px;
+        padding-bottom: 190px;
+    }
+
+    .canal {
+        height: 166px;
+    }
+
+    .bridge {
+        right: -196px;
+        width: 606px;
+    }
+
+    .scenery.is-yard {
+        --span: 1620px;
+
+        height: 124px;
     }
 
     .boat {
+        bottom: 21px;
         width: 330px;
     }
 
