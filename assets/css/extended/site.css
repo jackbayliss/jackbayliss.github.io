@@ -1825,7 +1825,7 @@ button#theme-toggle {
     width: 340px;
     aspect-ratio: 1000 / 688;
     color: var(--primary);
-    opacity: 0.62;
+    opacity: 0.5;
 }
 
 .headgear::after {
@@ -1852,6 +1852,9 @@ button#theme-toggle {
 }
 
 .pit {
+    --ink: color-mix(in srgb, var(--primary) 58%, var(--theme));
+    --edge: color-mix(in srgb, var(--primary) 32%, var(--theme));
+
     position: absolute;
     top: 0;
     right: 0;
@@ -1864,7 +1867,7 @@ button#theme-toggle {
     position: absolute;
     inset: 0;
     background: var(--primary);
-    opacity: 0.4;
+    opacity: 0.26;
     -webkit-mask: url(/images/pit/rock.webp) top / 420px auto, linear-gradient(to right, transparent, #000 24%, #000 88%, transparent), linear-gradient(#000 70%, transparent);
     mask: url(/images/pit/rock.webp) top / 420px auto, linear-gradient(to right, transparent, #000 24%, #000 88%, transparent), linear-gradient(#000 70%, transparent);
     -webkit-mask-composite: source-in;
@@ -1878,7 +1881,7 @@ button#theme-toggle {
     left: 43.1%;
     width: 48px;
     margin-left: -24px;
-    border: solid color-mix(in srgb, var(--primary) 55%, var(--theme));
+    border: solid var(--edge);
     border-width: 0 2px;
     background: var(--theme);
     overflow: hidden;
@@ -1894,7 +1897,7 @@ button#theme-toggle {
     right: 6px;
     left: 6px;
     height: 56px;
-    border: 2px solid var(--primary);
+    border: 2px solid var(--ink);
     border-top-width: 4px;
     transform: translateY(var(--depth, 24px));
 }
@@ -1907,14 +1910,14 @@ button#theme-toggle {
     width: 2px;
     height: 3000px;
     margin-left: -1px;
-    background: var(--primary);
+    background: var(--ink);
 }
 
 .cage i {
     position: absolute;
     bottom: 0;
     left: 50%;
-    background: var(--primary);
+    background: var(--ink);
     transform: translateX(-50%);
 }
 
@@ -1934,14 +1937,12 @@ button#theme-toggle {
 }
 
 .tunnel {
-    --ink: var(--primary);
-
     position: absolute;
     top: var(--level, 0);
     right: calc(16.1% + 22px);
     left: calc(43.1% + 22px);
     height: 70px;
-    border: solid color-mix(in srgb, var(--primary) 55%, var(--theme));
+    border: solid var(--edge);
     border-width: 2px 0;
     background: var(--theme);
     color: var(--ink);
@@ -1953,7 +1954,7 @@ button#theme-toggle {
     position: absolute;
     bottom: 0;
     left: 50%;
-    opacity: 0.4;
+    opacity: 0.5;
     transform: translateX(-50%);
     transition: opacity 0.5s ease;
 }
@@ -2032,23 +2033,11 @@ button#theme-toggle {
 @keyframes trot { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
 @keyframes haul { from { transform: translateX(-56%); } to { transform: translateX(-44%); } }
 
-.cv-row.is-current .label {
-    color: var(--accent);
+.cv-row .label {
+    transition: color 0.4s ease;
 }
 
-/* 404: lost down the pit, the pointer is the lamp */
-
-.lost {
-    --primary: #f3ead9;
-    --secondary: #bfb5a4;
-    --code-method: #f0c674;
-    --code-string: #9ccf9c;
-    --accent: #ff6a5c;
-
-    position: relative;
-    justify-content: center;
-    min-height: calc(100vh - 110px);
-    padding: 80px 0;
+.cv-row.is-current .label {
     color: var(--primary);
 }
 
@@ -2192,7 +2181,7 @@ button#theme-toggle {
         width: 116px;
         height: 58px;
         border-top: 0;
-        border-image: linear-gradient(to left, color-mix(in srgb, var(--primary) 55%, var(--theme)) 30%, transparent) 1;
+        border-image: linear-gradient(to left, var(--edge) 30%, transparent) 1;
         background: linear-gradient(to left, var(--theme) 40px, transparent 60px);
     }
 
