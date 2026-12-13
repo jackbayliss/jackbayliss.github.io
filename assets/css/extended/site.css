@@ -496,9 +496,6 @@ h2.label {
     content: "";
     position: absolute;
     inset: 0;
-}
-
-.hero-skyline::after {
     background: var(--primary);
     opacity: 0.55;
     -webkit-mask: url(/images/pit/works.webp) center bottom / 100% auto no-repeat;
