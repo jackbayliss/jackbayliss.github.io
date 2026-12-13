@@ -1430,11 +1430,12 @@ button#theme-toggle {
 
 .about-intro {
     position: relative;
-    padding-bottom: 180px;
+    padding-bottom: 250px;
 }
 
 .road,
-.canal {
+.canal,
+.siding {
     position: absolute;
     bottom: 0;
     left: 50%;
@@ -1448,6 +1449,7 @@ button#theme-toggle {
 .road,
 .canal,
 .train,
+.siding,
 .hero-skyline {
     opacity: 0.6;
     transition: opacity 0.5s ease;
@@ -1456,6 +1458,7 @@ button#theme-toggle {
 .road:hover,
 .canal:hover,
 .train:hover,
+.siding:hover,
 .hero-skyline:hover {
     opacity: 1;
 }
@@ -1468,12 +1471,13 @@ button#theme-toggle {
 .road {
     --ink: color-mix(in srgb, var(--primary) 66%, var(--theme));
 
-    height: 170px;
+    height: 240px;
     color: var(--ink);
 }
 
 .road canvas,
-.canal canvas {
+.canal canvas,
+.siding canvas {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -1489,8 +1493,76 @@ button#theme-toggle {
     will-change: transform;
 }
 
+/* A strip of the engraving that repeats as it goes by, filled in so you can't see through it. */
+
+.scenery::before,
+.scenery::after,
+.cutout::before,
+.cutout::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--theme);
+    -webkit-mask: var(--fill) left bottom / var(--span) 100% repeat-x;
+    mask: var(--fill) left bottom / var(--span) 100% repeat-x;
+}
+
+.scenery::after,
+.cutout::after {
+    background: var(--ink);
+    -webkit-mask-image: var(--part);
+    mask-image: var(--part);
+}
+
+.scenery {
+    --ink: color-mix(in srgb, var(--primary) 38%, var(--theme));
+
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    width: calc(100% + var(--span));
+    pointer-events: none;
+    will-change: transform;
+}
+
+.scenery.is-far {
+    --ink: color-mix(in srgb, var(--primary) 26%, var(--theme));
+}
+
+.scenery.is-hills {
+    --span: 2320px;
+    --part: url(/images/pit/hills.webp);
+    --fill: url(/images/pit/hills-fill.webp);
+
+    height: 136px;
+}
+
+.scenery.is-lane {
+    --span: 1707px;
+    --part: url(/images/pit/lane.webp);
+    --fill: url(/images/pit/lane-fill.webp);
+
+    height: 160px;
+}
+
+.scenery.is-town {
+    --span: 1640px;
+    --part: url(/images/pit/town.webp);
+    --fill: url(/images/pit/town-fill.webp);
+
+    height: 196px;
+}
+
+.scenery.is-yard {
+    --span: 1900px;
+    --part: url(/images/pit/yard.webp);
+    --fill: url(/images/pit/yard-fill.webp);
+
+    height: 145px;
+}
+
 .cart {
-    width: 168px;
+    width: 182px;
     aspect-ratio: 1330 / 875;
 }
 
@@ -1501,19 +1573,31 @@ button#theme-toggle {
     inset: 0;
 }
 
-.cart i,
+.cart svg {
+    overflow: visible;
+}
+
+.cart i::before,
+.cart i::after,
 .majesta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
     background: var(--ink);
     -webkit-mask: var(--part) center / 100% 100%;
     mask: var(--part) center / 100% 100%;
 }
 
-.cart-body { --part: url(/images/pit/cart.webp); }
-.leg { transform: rotate(var(--swing, 0)); }
-.leg.is-hind-near { --part: url(/images/pit/leg-hind-near.webp); transform-origin: 50.8% 67.6%; }
-.leg.is-hind-far { --part: url(/images/pit/leg-hind-far.webp); transform-origin: 60.4% 67.6%; }
-.leg.is-fore-near { --part: url(/images/pit/leg-fore-near.webp); transform-origin: 78.9% 65.3%; }
-.leg.is-fore-far { --part: url(/images/pit/leg-fore-far.webp); transform-origin: 84.6% 63.5%; }
+.cart i { --part: url(/images/pit/cart.webp); }
+.cart i::before { --part: url(/images/pit/cart-fill.webp); background: var(--theme); }
+
+/* The head's on its own so it can nod. */
+
+.cart-body { clip-path: polygon(0 0, 79% 0, 79% 32%, 88% 47%, 100% 47%, 100% 100%, 0 100%); }
+.cart-head { clip-path: polygon(78% 0, 100% 0, 100% 48%, 87% 48%, 78% 33%); transform: rotate(var(--nod, 0)); transform-origin: 82% 45%; }
+
+.leg { fill: var(--ink); }
+.leg.is-far { fill: color-mix(in srgb, var(--ink) 62%, var(--theme)); }
 
 .majesta {
     width: 272px;
@@ -1526,14 +1610,20 @@ button#theme-toggle {
 
 .majesta::after {
     --part: url(/images/pit/majesta.webp);
-
-    content: "";
-    position: absolute;
-    inset: 0;
 }
+
+.majesta svg {
+    overflow: visible;
+}
+
 
 .majesta-fill {
     fill: var(--theme);
+}
+
+.siding {
+    height: 230px;
+    color: color-mix(in srgb, var(--primary) 50%, var(--theme));
 }
 
 /* Blog: the cut */
@@ -1852,11 +1942,11 @@ button#theme-toggle {
 
 .people i,
 .tunnel .cart,
-.tunnel .leg {
+.tunnel [data-leg] {
     animation: 1s ease-in-out infinite alternate paused;
 }
 
-.tunnel:is(.is-lit, :hover) :is(i, .cart) {
+.tunnel:is(.is-lit, :hover) :is(i, .cart, [data-leg]) {
     animation-play-state: running;
 }
 
@@ -1867,14 +1957,15 @@ button#theme-toggle {
 .people .is-gaffer { animation-name: natter; animation-duration: 0.85s; }
 .people .is-lad { transform-origin: 20% 100%; animation: heave 1.15s ease-in infinite paused; }
 .people .is-coal { animation: none; }
-.tunnel .leg { animation-name: trot; animation-duration: 0.45s; }
-.tunnel .leg.is-hind-far, .tunnel .leg.is-fore-near { animation-delay: -0.45s; }
+.tunnel [data-leg] { animation-name: trot; animation-duration: 0.45s; }
+.tunnel .is-hind.is-far [data-leg], .tunnel .is-fore:not(.is-far) [data-leg] { animation-delay: -0.45s; }
 .tunnel .cart { animation-name: haul; animation-duration: 3.2s; }
 
 .tunnel,
 .cage,
 .boat,
 .road .cart,
+.road .majesta,
 .engine,
 .hero-skyline {
     cursor: pointer;
@@ -2007,12 +2098,36 @@ main:has(.lost) + .site-footer {
         width: 330px;
     }
 
+    .about-intro {
+        padding-bottom: 220px;
+    }
+
+    .road {
+        height: 200px;
+    }
+
+    .scenery.is-hills {
+        --span: 1740px;
+
+        height: 102px;
+    }
+
+    .scenery.is-lane {
+        --span: 1387px;
+
+        height: 130px;
+    }
+
     .cart {
-        width: 132px;
+        width: 140px;
     }
 
     .majesta {
-        width: 206px;
+        width: 200px;
+    }
+
+    .page-intro.has-siding {
+        padding-bottom: 240px;
     }
 
     .has-headgear {

@@ -1,6 +1,22 @@
+{{- $legs := slice
+  (dict "x" 770 "shape" "hind" "far" true)
+  (dict "x" 1122 "shape" "fore" "far" true)
+  (dict "x" 700 "shape" "hind")
+  (dict "x" 1060 "shape" "fore") -}}
 <div class="cart" aria-hidden="true">
-  <i class="leg is-hind-far"></i><i class="leg is-fore-far"></i>
-  <i class="cart-body"></i>
-  <i class="leg is-hind-near"></i><i class="leg is-fore-near"></i>
-  <svg viewBox="0 0 1330 875" fill="none" stroke="currentColor" stroke-width="11"><g transform="translate(198 540) scale(1 2.7)"><g data-cart-wheel><path d="M0 0L84 0"/><path d="M0 0L59 59"/><path d="M0 0L0 84"/><path d="M0 0L-59 59"/><path d="M0 0L-84 0"/><path d="M0 0L-59 -59"/><path d="M0 0L-0 -84"/><path d="M0 0L59 -59"/><circle r="14" fill="currentColor" /></g></g></svg>
+  <svg viewBox="0 0 1330 875">
+    {{- range $legs }}
+    <g class="leg is-{{ .shape }}{{ if .far }} is-far{{ end }}" transform="translate({{ .x }} 596) scale(1.18 1)"><g data-leg>
+      {{- if eq .shape "hind" }}
+      <g transform="translate(-28 112)"><path data-shin d="M-20-16 16-8C12 30 9 58 12 90 26 106 34 122 42 152H-18C-14 122-18 104-14 85-12 50-14 20-20-16Z" /></g>
+      <path d="M-66-50C-74 20-58 66-48 104L-12 116C2 78 48 44 66-40Z" />
+      {{- else }}
+      <g transform="translate(0 106)"><path data-shin d="M-17-10H17C13 30 10 60 12 92 26 110 33 126 40 158H-20C-16 126-18 110-14 92-12 60-14 30-17-10Z" /></g>
+      <path d="M-44-50C-38 20-26 70-19 112H18C25 70 40 20 46-50Z" />
+      {{- end }}
+    </g></g>
+    {{- end }}
+    <g transform="translate(198 540) scale(1 2.7)" stroke="currentColor" stroke-width="11"><g data-cart-wheel><path d="M0 0L84 0"/><path d="M0 0L59 59"/><path d="M0 0L0 84"/><path d="M0 0L-59 59"/><path d="M0 0L-84 0"/><path d="M0 0L-59 -59"/><path d="M0 0L-0 -84"/><path d="M0 0L59 -59"/><circle r="14" fill="currentColor" /></g></g>
+  </svg>
+  <i class="cart-body"></i><i class="cart-head"></i>
 </div>

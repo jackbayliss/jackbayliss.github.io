@@ -645,32 +645,20 @@
     }
 
     /*
-     * How tall a cut-out is at any point along it, as a share of its width.
+     * Scenery goes by slower the further away it is.
      */
-    function outline(source) {
-        var image = new Image();
-        var heights = [];
+    function landscape(scene) {
+        var strips = [].map.call(scene.querySelectorAll('[data-speed]'), function (strip) {
+            return { element: strip, speed: Number(strip.dataset.speed) };
+        });
 
-        image.onload = function () {
-            var sheet = document.createElement('canvas');
-            sheet.width = image.naturalWidth;
-            sheet.height = image.naturalHeight;
+        return function (journey) {
+            strips.forEach(function (strip) {
+                var span = strip.element.offsetWidth - scene.offsetWidth;
 
-            var context = sheet.getContext('2d');
-            context.drawImage(image, 0, 0);
-
-            var pixels = context.getImageData(0, 0, sheet.width, sheet.height).data;
-
-            for (var x = 0; x < sheet.width; x++) {
-                var y = 0;
-                while (y < sheet.height && pixels[(y * sheet.width + x) * 4 + 3] < 90) y++;
-                heights.push((sheet.height - y) / sheet.width);
-            }
+                strip.element.style.transform = 'translateX(' + (-(journey * strip.speed) % span).toFixed(1) + 'px)';
+            });
         };
-
-        image.src = source.replace(/^\s*url\(["']?|["']?\)\s*$/g, '');
-
-        return function (at) { return heights[Math.floor(at * heights.length)] || 0; };
     }
 
     /*
@@ -681,23 +669,27 @@
         var level = function () { return board.height - 14; };
 
         return {
-            draw: function () {
+            draw: function (travelled) {
                 var context = board.context;
+                var from = travelled || 0;
+                var gap = 84;
 
                 for (var row = 0; row < 3; row++) {
+                    var y = level() + row * 5 + 0.5;
+
                     context.beginPath();
                     context.lineWidth = 1.2 - row * 0.2;
 
-                    for (var x = 0, on = true; x < board.width; on = !on) {
-                        var run = row ? (on ? 8 + noise(x + row) * 34 : 30 + noise(x + row * 9) * 90) : board.width;
-                        var y = level() + row * 5 + 0.5;
+                    if (!row) {
+                        context.moveTo(0, y);
+                        context.lineTo(board.width, y);
+                    }
 
-                        if (on) {
-                            context.moveTo(x, y);
-                            context.lineTo(x + run, y);
-                        }
+                    for (var i = Math.floor(from / gap) - 1; row && i * gap - from < board.width; i++) {
+                        var x = (i + noise(i + row * 0.3)) * gap - from;
 
-                        x += run;
+                        context.moveTo(x, y);
+                        context.lineTo(x + 8 + noise(i + row * 0.7) * 34, y);
                     }
 
                     context.stroke();
@@ -708,23 +700,28 @@
                 var bends = [];
 
                 return {
-                    draw: function (now, push) {
+                    draw: function (now, push, travelled) {
                         var context = board.context;
+                        var first = Math.floor((travelled || 0) / 4.5);
                         context.beginPath();
                         context.lineWidth = 0.9;
 
-                        for (var i = 0, x = 0; x < board.width; i++, x += 4.5) {
+                        for (var i = first - 1; i * 4.5 - travelled < board.width; i++) {
+                            var along = i * 4.5;
+                            var x = along - travelled;
                             var root = x + noise(i) * 4;
-                            var clump = 0.5 + 0.5 * Math.sin(x * 0.013 + 1) * Math.sin(x * 0.031);
+                            var clump = 0.5 + 0.5 * Math.sin(along * 0.013 + 1) * Math.sin(along * 0.031);
                             var tall = 4 + clump * 13 * (0.5 + noise(i + 0.5) * 0.7);
                             var breeze = Math.sin(now * 1.1 - x * 0.012) * 2.2 + Math.sin(now * 2.3 + i) * 0.5;
 
-                            bends[i] = (bends[i] || 0) + (push(root) * tall / 15 - (bends[i] || 0)) * 0.12;
+                            var blade = ((i % 1024) + 1024) % 1024;
 
-                            var tip = (noise(i + 0.2) - 0.5) * 6 + breeze * tall / 12 + bends[i];
+                            bends[blade] = (bends[blade] || 0) + (push(root) * tall / 15 - (bends[blade] || 0)) * 0.12;
+
+                            var tip = (noise(i + 0.2) - 0.5) * 6 + breeze * tall / 12 + bends[blade];
 
                             context.moveTo(root, level());
-                            context.quadraticCurveTo(root + tip * 0.2, level() - tall * 0.6, root + tip, level() - tall + Math.min(tall * 0.6, Math.abs(bends[i]) * 0.5));
+                            context.quadraticCurveTo(root + tip * 0.2, level() - tall * 0.6, root + tip, level() - tall + Math.min(tall * 0.6, Math.abs(bends[blade]) * 0.5));
                         }
 
                         context.stroke();
@@ -732,6 +729,74 @@
                 };
             },
         };
+    }
+
+    /*
+     * Coal that falls off things, and ends up on the floor.
+     */
+    function coal(board) {
+        var lumps = [];
+
+        return {
+            spill: function (x, y, width, push, many) {
+                for (var i = 0; i < many; i++) {
+                    lumps.push({ x: x + Math.random() * width, y: y, vx: push * (0.3 + Math.random()), vy: -50 - Math.random() * 100, size: 1.5 + Math.random() * 2, age: 0 });
+                }
+            },
+
+            step: function (delta, drift) {
+                var floor = board.height - 15;
+
+                lumps = lumps.filter(function (lump) {
+                    lump.vy += 420 * delta;
+                    lump.x += (lump.vx - (drift || 0)) * delta;
+                    lump.y += lump.vy * delta;
+
+                    if (lump.y > floor - lump.size) {
+                        lump.y = floor - lump.size;
+                        lump.vy *= -0.35;
+                        lump.vx *= 0.6;
+                    }
+
+                    return (lump.age += delta) < 5;
+                });
+            },
+
+            draw: function () {
+                lumps.forEach(function (lump) {
+                    board.context.globalAlpha = Math.min(1, 5 - lump.age);
+                    board.context.beginPath();
+                    board.context.ellipse(lump.x, lump.y, lump.size * 1.25, lump.size, lump.x * 0.1, 0, 7);
+                    board.context.fill();
+                });
+
+                board.context.globalAlpha = 1;
+            },
+        };
+    }
+
+    /*
+     * A spoked wheel that's turned as far as it's rolled.
+     */
+    function spokedWheel(context, x, y, radius, travelled) {
+        context.lineWidth = radius * 0.26;
+        context.beginPath();
+        context.arc(x, y, radius * 0.87, 0, 7);
+        context.stroke();
+
+        context.lineWidth = radius * 0.13;
+        context.beginPath();
+
+        for (var spoke = 0; spoke < 4; spoke++) {
+            var angle = travelled / radius + spoke * Math.PI / 4;
+            var reachX = Math.cos(angle) * radius * 0.8;
+            var reachY = Math.sin(angle) * radius * 0.8;
+
+            context.moveTo(x - reachX, y - reachY);
+            context.lineTo(x + reachX, y + reachY);
+        }
+
+        context.stroke();
     }
 
     /*
@@ -824,152 +889,158 @@
     }
 
     /*
-     * The about page: a horse and cart plods along, and the Majesta's parked up until you floor it.
+     * The about page: the Majesta's stuck behind a horse and cart. Tap it to overtake.
      */
     var road = document.querySelector('[data-road]');
 
     if (road) {
         var dust = easel(road.querySelector('canvas'));
         var tyreSmoke = engravedSmoke(dust, true);
+        var lumps = coal(dust);
         var verge = ground(dust);
         var grass = verge.grass();
         var hand = pointerOver(road);
         var cartElement = road.querySelector('.cart');
         var carElement = road.querySelector('.majesta');
-        var legs = ['.is-hind-near', '.is-fore-far', '.is-hind-far', '.is-fore-near'].map(function (leg) { return road.querySelector(leg); });
-        var edge = function () { return Math.max(24, (road.offsetWidth - 1088) / 2); };
-        var cart = { x: edge() + (road.offsetWidth - edge() * 2) * 0.1 };
-        var car = { x: -900, speed: 0, turned: 0, lean: 0, state: 'away', wait: 0.9 };
+        var cartWheel = road.querySelector('[data-cart-wheel]');
+        var carWheels = road.querySelectorAll('[data-car-wheel]');
 
-        var floorIt = function () {
-            if (car.state === 'parked') car.state = 'leaving';
-        };
+        // The order a horse puts its feet down: hind, fore, then the same on the other side.
+        var legs = [['hind', false, 0], ['fore', false, 0.25], ['hind', true, 0.5], ['fore', true, 0.75]].map(function (leg) {
+            var element = road.querySelector('.leg.is-' + leg[0] + (leg[1] ? '.is-far' : ':not(.is-far)'));
 
-        carElement.addEventListener('click', floorIt);
-
-        // Spook the horse and it rears up, then legs it, losing some coal on the way.
-        var spooked = 99;
-        var pace = 24;
-        var lumps = [];
-
-        cartElement.addEventListener('click', function () {
-            if (spooked < 1) return;
-
-            spooked = 0;
-
-            for (var i = 0; i < 9; i++) {
-                lumps.push({ x: cart.x + cartElement.offsetWidth * (0.15 + Math.random() * 0.35), y: dust.height - 14 - cartElement.offsetHeight * 0.85, vx: -20 - Math.random() * 70, vy: -60 - Math.random() * 90, size: 1.5 + Math.random() * 2, age: 0 });
-            }
+            return { hip: element.querySelector('[data-leg]'), shin: element.querySelector('[data-shin]'), knee: leg[0] === 'fore' ? 46 : -38, offset: leg[2] };
         });
 
-        if (reducedMotion) car = { x: road.offsetWidth - edge() - carElement.offsetWidth, speed: 0, turned: 0, lean: 0, state: 'still' };
+        var passBy = landscape(road);
+        var walk = 30;
+        var pace = walk;
+        var journey = 0;
+        var stride = 0;
+        var bolting = 99;
+        var car = { x: null, speed: pace, rolled: 0, lean: 0, braking: false, overtaking: false, out: 0 };
+
+        // The cart stays put and the world goes by, with room behind it for the car.
+        var cartAt = function () {
+            return Math.min(road.offsetWidth - cartElement.offsetWidth - 8, road.offsetWidth / 2 + carElement.offsetWidth * 0.42);
+        };
+
+        carElement.addEventListener('click', function () {
+            if (car.x > -carElement.offsetWidth / 2) car.overtaking = true;
+        });
+
+        // Spook the horse and it rears up, then legs it, losing some coal on the way.
+        cartElement.addEventListener('click', function () {
+            if (bolting < 4) return;
+
+            bolting = 0;
+            lumps.spill(cartAt() + cartElement.offsetWidth * 0.15, dust.height - 14 - cartElement.offsetHeight * 0.85, cartElement.offsetWidth * 0.35, -60, 9);
+        });
+
+        // Creep up behind the cart, brake, wait for a gap, then do it all over again.
+        var followCart = function (delta, gap) {
+            if (car.braking) {
+                car.speed = Math.max(0, car.speed - Math.max(70, car.speed * 1.6) * delta);
+                if (!car.speed && gap > 46) car.braking = false;
+            } else {
+                car.speed += (Math.min(620, Math.max(pace * 1.6, pace + gap * 1.5)) - car.speed) * Math.min(1, delta * 1.5);
+                if (gap < 15 + Math.max(0, car.speed - pace) * 0.35) car.braking = true;
+            }
+        };
 
         animate(road, function (delta, now, draw) {
-            var width = road.offsetWidth;
             var length = carElement.offsetWidth;
+            var cartX = cartAt();
             var before = car.speed;
 
-            if (car.state !== 'still') {
-                spooked += delta;
-                pace += ((spooked > 0.5 && spooked < 3.6 ? 190 : 24) - pace) * Math.min(1, delta * 2.5);
-                cart.x += (spooked < 0.5 ? 0 : pace) * delta;
-                if (cart.x > width) cart.x = -cartElement.offsetWidth;
-            }
+            if (car.x === null) car.x = cartX - length - 40;
 
-            if (car.state === 'away' && (car.wait -= delta) < 0) {
-                car.x = -length - 60;
-                car.state = 'arriving';
-            }
+            bolting += delta;
+            pace += ((bolting > 0.5 && bolting < 3.4 ? 190 : walk) - pace) * Math.min(1, delta * 2.5);
+            if (bolting < 0.5) pace = 0;
 
-            if (car.state === 'arriving') {
-                var left = width - edge() - length - car.x;
-                car.speed = Math.min(560, Math.sqrt(Math.max(0, 2 * 200 * left)));
+            if (car.overtaking) {
+                car.braking = false;
+                car.speed += (car.speed < 90 ? 170 : 330) * delta;
 
-                if (left < 1) {
-                    car.speed = 0;
-                    car.state = 'parked';
-                }
-            }
-
-            if (car.state === 'leaving') {
-                car.speed += 320 * delta;
-
-                if (car.speed < 220) {
-                    for (var i = 0; i < 1; i++) {
-                        tyreSmoke.puff(car.x + length * 0.22, dust.height - 22, {
-                            vx: car.speed * 0.25 - 20 - Math.random() * 70,
-                            vy: -6 - Math.random() * 34,
-                            size: 4,
-                            grow: 14 + Math.random() * 16,
-                            life: 1 + Math.random() * 2,
-                            weight: 0.16,
-                        });
-                    }
+                if (car.speed < 260) {
+                    tyreSmoke.puff(car.x + length * 0.22, dust.height - 20, {
+                        vx: -20 - Math.random() * 70,
+                        vy: -6 - Math.random() * 30,
+                        size: 4,
+                        grow: 14 + Math.random() * 14,
+                        life: 1 + Math.random() * 1.6,
+                        weight: 0.15,
+                    });
                 }
 
-                if (car.x > width + 80) {
-                    car.speed = 0;
-                    car.state = 'away';
-                    car.wait = 3;
+                // Round the block, and stuck again.
+                if (car.x > road.offsetWidth + 900) {
+                    car.overtaking = false;
+                    car.speed = 320;
+                    car.x = -length - 260;
                 }
+            } else {
+                followCart(delta, cartX - car.x - length);
             }
 
-            car.x += car.speed * delta;
-            car.turned += car.speed * delta / (length * 0.0684);
-            car.lean += ((delta ? (car.speed - before) / delta : 0) / 780 - car.lean) * 0.12;
+            car.x += (car.speed - pace) * delta;
 
-            lumps = lumps.filter(function (lump) {
-                lump.vy += 420 * delta;
-                lump.x += lump.vx * delta;
-                lump.y += lump.vy * delta;
+            // Never into the back of it, however suddenly the horse stops.
+            if (!car.overtaking && car.x > cartX - length - 10) {
+                car.x = cartX - length - 10;
+                car.speed = Math.min(car.speed, pace);
+                car.braking = true;
+            }
 
-                if (lump.y > dust.height - 15 - lump.size) {
-                    lump.y = dust.height - 15 - lump.size;
-                    lump.vy *= -0.35;
-                    lump.vx *= 0.6;
-                }
+            car.rolled += car.speed * delta;
+            car.lean += ((delta ? (car.speed - before) / delta : 0) / 420 - car.lean) * Math.min(1, delta * 7);
+            car.out += ((car.overtaking ? 1 : 0) - car.out) * Math.min(1, delta * 4);
+            journey += pace * delta;
 
-                return (lump.age += delta) < 5;
-            });
+            // A longer stride when it's in a hurry, so its feet never slide.
+            var reach = 14 + (pace - walk) / 160 * 12;
+            stride += pace * delta / (cartElement.offsetWidth * 0.4 * Math.tan(reach * Math.PI / 180) / 0.62);
 
             tyreSmoke.step(delta);
+            lumps.step(delta, pace);
             if (!draw) return;
 
-            var rear = spooked < 0.6 ? Math.sin(Math.PI * spooked / 0.6) * -11 : 0;
+            var rear = bolting < 0.6 ? Math.sin(Math.PI * bolting / 0.6) * -11 : 0;
 
-            cartElement.style.transform = 'translate(' + cart.x.toFixed(1) + 'px, ' + (Math.abs(Math.sin(cart.x * 0.14)) * -1.2).toFixed(2) + 'px) rotate(' + rear.toFixed(2) + 'deg)';
-            carElement.style.transform = 'translateX(' + car.x.toFixed(1) + 'px) rotate(' + Math.max(-1, Math.min(1, -car.lean)).toFixed(2) + 'deg)';
+            cartElement.style.transform = 'translate(' + cartX.toFixed(1) + 'px, ' + (Math.abs(Math.sin(stride * Math.PI * 2)) * -1.1).toFixed(2) + 'px) rotate(' + rear.toFixed(2) + 'deg)';
+            cartElement.style.setProperty('--nod', (Math.sin(stride * Math.PI * 4) * 1.6 + rear * 0.5).toFixed(2) + 'deg');
+            cartWheel.setAttribute('transform', 'rotate(' + (journey / cartElement.offsetWidth * 270 % 360).toFixed(1) + ')');
 
-            legs.forEach(function (leg, i) {
-                leg.style.setProperty('--swing', (Math.sin(cart.x * 0.14 + i * Math.PI / 2) * 13).toFixed(1) + 'deg');
+            legs.forEach(function (leg) {
+                var phase = (stride + 1 - leg.offset) % 1;
+                var lift = Math.max(0, (phase - 0.62) / 0.38);
+                var swing = lift ? Math.cos(Math.PI * lift) * reach : (phase / 0.31 - 1) * reach;
+
+                leg.hip.setAttribute('transform', 'rotate(' + swing.toFixed(1) + ')');
+                leg.shin.setAttribute('transform', 'rotate(' + (Math.sin(Math.PI * lift) * leg.knee).toFixed(1) + ')');
             });
 
-            road.querySelector('[data-cart-wheel]').setAttribute('transform', 'rotate(' + (cart.x * 2).toFixed(1) + ')');
+            carElement.style.transform = 'translate(' + car.x.toFixed(1) + 'px, ' + (car.out * 7).toFixed(1) + 'px) scale(' + (1 + car.out * 0.04).toFixed(3) + ') rotate(' + Math.max(-1.1, Math.min(1.1, -car.lean)).toFixed(2) + 'deg)';
 
-            road.querySelectorAll('[data-car-wheel]').forEach(function (wheel) {
-                wheel.setAttribute('transform', 'rotate(' + (car.turned * 57.3 % 360).toFixed(1) + ')');
+            carWheels.forEach(function (wheel) {
+                wheel.setAttribute('transform', 'rotate(' + (car.rolled / (length * 0.0684) * 57.3 % 360).toFixed(1) + ')');
             });
+
+            passBy(journey);
 
             dust.clear();
             tyreSmoke.draw();
-            verge.draw();
-
-            lumps.forEach(function (lump) {
-                dust.context.globalAlpha = Math.min(1, 5 - lump.age);
-                dust.context.beginPath();
-                dust.context.ellipse(lump.x, lump.y, lump.size * 1.25, lump.size, lump.x * 0.1, 0, 7);
-                dust.context.fill();
-            });
-
-            dust.context.globalAlpha = 1;
+            verge.draw(journey);
+            lumps.draw();
 
             grass.draw(now, function (x) {
                 // The grass parts round your pointer, and the car drags it along.
                 var brush = hand.y > 70 ? (x - hand.x) / 34 : 9;
-                var gap = (x - car.x - length * 0.4) / (length * 0.5);
+                var wake = (x - car.x - length * 0.4) / (length * 0.5);
 
-                return Math.sign(brush) * Math.exp(-brush * brush) * 15 + Math.exp(-gap * gap) * Math.min(1, car.speed / 420) * 16;
-            });
+                return Math.sign(brush) * Math.exp(-brush * brush) * 15 + Math.exp(-wake * wake) * Math.min(1, car.speed / 420) * 16;
+            }, journey);
         });
     }
 
