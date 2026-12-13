@@ -8,9 +8,10 @@
   <h1 class="page-intro-title">{{ .Params.intro | safeHTML }}</h1>
 
   <nav class="train" aria-label="Projects" data-train>
+    <i class="scenery is-town is-far" data-speed="0.16"></i><i class="scenery is-yard" data-speed="0.5"></i>
     <canvas aria-hidden="true"></canvas>
     <div class="train-set">
-      <span class="engine" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="engine" aria-hidden="true"></span>
       {{- range slice (dict "projects" $live "load" "full") (dict "projects" $confidential "load" "sheeted") (dict "projects" $archived "load" "empty") }}
       {{- $load := .load }}
       {{- range .projects }}

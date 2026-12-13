@@ -1653,13 +1653,16 @@ button#theme-toggle {
 
 /* Portfolio: a train with a wagon for every project */
 
+.train .is-yard { --ink: color-mix(in srgb, var(--primary) 30%, var(--theme)); }
+.train .is-town { --ink: color-mix(in srgb, var(--primary) 19%, var(--theme)); }
+
 .has-train,
 .has-headgear {
     position: relative;
 }
 
 .has-train {
-    padding-bottom: 236px;
+    padding-bottom: 244px;
 }
 
 .train {
@@ -1693,43 +1696,64 @@ button#theme-toggle {
 .engine,
 .wagon {
     position: relative;
+    color: color-mix(in srgb, var(--primary) 62%, var(--theme));
     flex-shrink: 0;
     pointer-events: auto;
 }
 
 .engine::before,
-.wagon::before {
+.engine::after,
+.wagon::before,
+.wagon::after {
     content: "";
     display: block;
-    background: var(--primary);
-    opacity: 0.62;
-    -webkit-mask: var(--part) center bottom / 100% auto no-repeat;
-    mask: var(--part) center bottom / 100% auto no-repeat;
-    transition: opacity 0.15s ease, background 0.15s ease;
+    background: var(--theme);
+    -webkit-mask: var(--fill) center bottom / 100% auto no-repeat;
+    mask: var(--fill) center bottom / 100% auto no-repeat;
+}
+
+.engine::after,
+.wagon::after {
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    -webkit-mask-image: var(--part);
+    mask-image: var(--part);
+}
+
+.engine {
+    --part: url(/images/pit/engine.webp);
+    --fill: url(/images/pit/engine-fill.webp);
 }
 
 .engine::before {
-    --part: url(/images/pit/engine.webp);
-    width: 150px;
+    width: 176px;
     aspect-ratio: 440 / 178;
 }
 
 .wagon::before {
-    width: 62px;
+    width: 72px;
     aspect-ratio: 180 / 145;
 }
 
-.wagon.is-full { --part: url(/images/pit/wagon-full.webp); }
-.wagon.is-sheeted { --part: url(/images/pit/wagon-sheeted.webp); }
-.wagon.is-empty { --part: url(/images/pit/wagon-empty.webp); }
+/* Small enough to see the whole train on a laptop. */
 
-.wagon:hover::before,
-.wagon:focus-visible::before {
-    background: var(--accent);
-    opacity: 1;
+@media (min-width: 901px) and (max-width: 1340px) {
+    .train .engine::before { width: 158px; }
+    .train .wagon::before { width: 64px; }
+}
+
+.wagon.is-full { --part: url(/images/pit/wagon-full.webp); --fill: url(/images/pit/wagon-full-fill.webp); }
+.wagon.is-sheeted { --part: url(/images/pit/wagon-sheeted.webp); --fill: url(/images/pit/wagon-sheeted-fill.webp); }
+.wagon.is-empty { --part: url(/images/pit/wagon-empty.webp); --fill: url(/images/pit/wagon-empty-fill.webp); }
+
+.train .wagon:hover,
+.train .wagon:focus-visible {
+    color: var(--accent);
 }
 
 .wagon span {
+    z-index: 1;
     position: absolute;
     bottom: calc(100% + 8px);
     left: 50%;
@@ -1748,19 +1772,6 @@ button#theme-toggle {
 .wagon:hover span,
 .wagon:focus-visible span {
     opacity: 1;
-}
-
-.engine i {
-    position: absolute;
-    right: 12px;
-    bottom: 100%;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: repeating-linear-gradient(178deg, var(--primary) 0 1px, transparent 1px 3px);
-    -webkit-mask: radial-gradient(closest-side, #000 45%, transparent);
-    mask: radial-gradient(closest-side, #000 45%, transparent);
-    opacity: 0;
 }
 
 .project-grid li,
@@ -1892,8 +1903,9 @@ button#theme-toggle {
 .tub {
     width: 30px;
     aspect-ratio: 180 / 140;
-    -webkit-mask: url(/images/pit/wagon-full.webp) center / 100% 100%;
-    mask: url(/images/pit/wagon-full.webp) center / 100% 100%;
+    -webkit-mask: var(--wheels), url(/images/pit/wagon-full.webp) center / 100% 100%;
+    mask: var(--wheels), url(/images/pit/wagon-full.webp) center / 100% 100%;
+    --wheels: radial-gradient(circle at 40% 87%, #000 9%, transparent 11%), radial-gradient(circle at 82% 87%, #000 9%, transparent 11%);
 }
 
 .tunnel {

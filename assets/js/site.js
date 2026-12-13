@@ -1219,13 +1219,17 @@
     }
 
     /*
-     * The portfolio train rolls past at its own pace, and slows up when you go for a wagon.
+     * The portfolio train, rolling through the Black Country. It slows up when you go for a wagon.
      */
     var train = document.querySelector('[data-train]');
 
     if (train) {
         var trainSet = train.querySelector('.train-set');
-        var trainSpeed = 22;
+        var cruise = 30;
+        var trainSpeed = cruise;
+        var journey = 0;
+        var passBy = landscape(train);
+        var slack = [].map.call(train.querySelectorAll('.wagon'), function (wagon) { return { wagon: wagon, by: 0 }; });
         var travelled = window.innerWidth > 900 || reducedMotion ? 0 : window.innerWidth * -0.16;
 
         var engine = train.querySelector('.engine');
@@ -1234,17 +1238,20 @@
         // Sound the whistle: off it goes, and the birds aren't keen.
         engine.addEventListener('click', function () {
             whistled = 0;
-            trainSpeed = 120;
         });
 
         // Tabbing to a wagon that's off the screen brings it round.
         train.addEventListener('focusin', function (e) {
             train.scrollLeft = 0;
+            if (trainFits()) return;
 
             var box = e.target.getBoundingClientRect();
 
             if (box.left < 0 || box.right > window.innerWidth) travelled += window.innerWidth / 2 - box.left;
         });
+
+        // A train that's too long for the screen has to go through it, or you'd never see the back.
+        var trainFits = function () { return train.offsetWidth > engine.offsetWidth + slack.length * slack[0].wagon.offsetWidth + 60; };
 
         animate(train, function (delta) {
             if (reducedMotion) return;
@@ -1253,9 +1260,31 @@
             var nose = trainSet.offsetLeft + trainSet.offsetWidth;
             var length = nose - trainSet.lastElementChild.offsetLeft - trainSet.offsetLeft;
 
-            trainSpeed += ((busy ? 0 : 22) - trainSpeed) * Math.min(1, delta * (busy ? 5 : 1.1));
-            travelled += trainSpeed * delta;
+            var hurrying = whistled > 0.4 && whistled < 2.6;
+            var pull = ((busy ? 0 : hurrying ? 150 : cruise) - trainSpeed) * (busy ? 5 : 1.4);
+
+            trainSpeed += pull * Math.min(0.2, delta);
+            journey += trainSpeed * delta;
+
+            if (trainFits()) {
+                travelled = (trainSpeed - cruise) * 0.7 + Math.sin(journey * 0.004) * 12;
+            } else {
+                travelled += trainSpeed * 0.75 * delta;
+            }
+
+            // The couplings go tight or slack one after another, so a knock runs down the train.
+            var strain = Math.max(-1.6, Math.min(1.6, pull * -0.03));
+            var shunted = 0;
+
+            slack.forEach(function (coupling) {
+                coupling.by += (strain - coupling.by) * Math.min(1, delta * 16);
+                strain = coupling.by;
+                shunted += coupling.by;
+                coupling.wagon.style.transform = 'translateX(' + shunted.toFixed(2) + 'px)';
+            });
+
             if (nose + travelled - length > train.offsetWidth) travelled = -nose;
+            passBy(journey);
 
             trainSet.style.transform = 'translateX(' + travelled.toFixed(1) + 'px)';
         });
@@ -1272,11 +1301,14 @@
         var plucks = {};
         var steam = engravedSmoke(line);
         var above = null;
+        var chuffed = 0;
         var birds = [[0.3, 0, 0.35], [0.3, 0, 0.42], [0.3, 1, 0.7], [0.62, 0, 0.5], [0.62, 1, 0.28], [0.62, 1, 0.34], [0.85, 0, 0.6]].map(function (perch, i) {
             return { along: perch[0], wire: perch[1], at: perch[2], away: 0, side: i % 2 ? 1 : -1, seed: i * 1.7 };
         });
 
-        var firstPole = function () { return (line.width / 2) % span - span * 1.5; };
+        // The poles go by too, so a span's number is how far down the line it is.
+        var passed = function () { return Math.floor(journey / span); };
+        var firstPole = function () { return (line.width / 2) % span - span * 1.5 - journey % span; };
 
         // How high a wire hangs, part way along a span, including any twang left in it.
         var wireAt = function (index, wire, at, now) {
@@ -1292,28 +1324,21 @@
         };
 
         var rolling = [].map.call(train.querySelectorAll('.engine, .wagon'), function (car) {
-            return { element: car, outline: outline(getComputedStyle(car).getPropertyValue('--part') || getComputedStyle(car, '::before').getPropertyValue('--part')) };
+            var isEngine = car === engine;
+
+            return {
+                element: car,
+                isEngine: isEngine,
+                // Where the wheels go and how big they are, as a share of its width.
+                wheels: isEngine ? [[0.16, 0.034], [0.277, 0.034], [0.395, 0.034], [0.568, 0.046], [0.716, 0.046], [0.864, 0.046]] : [[0.4, 0.1], [0.82, 0.1]],
+            };
         });
-
-        // How much of a pole the train is standing in front of.
-        var behindTrain = function (x) {
-            var left = train.getBoundingClientRect().left;
-            var hidden = 0;
-
-            rolling.forEach(function (car) {
-                var box = car.element.getBoundingClientRect();
-                var at = (x + left - box.left) / box.width;
-
-                if (at > 0 && at < 1) hidden = Math.max(hidden, car.outline(at) * box.width);
-            });
-
-            return hidden;
-        };
 
         animate(train, function (delta, now, draw) {
             // Crossing a wire plucks it.
-            var index = Math.floor((finger.x - firstPole()) / span);
-            var at = (finger.x - firstPole()) / span - index;
+            var along = (finger.x - firstPole()) / span;
+            var index = Math.floor(along) + passed();
+            var at = along - Math.floor(along);
             var side = [0, 1, 2].map(function (wire) { return finger.y > wireAt(index, wire, at, 1e6 + now); });
 
             if (above && above.index === index) {
@@ -1333,9 +1358,12 @@
             }
 
             birds.forEach(function (bird) {
-                bird.index = Math.round((bird.along * line.width - firstPole()) / span - 0.5);
-                bird.x = firstPole() + (bird.index + bird.at) * span;
-                bird.y = wireAt(bird.index, bird.wire, bird.at, now);
+                // Each has its own span, and turns up again further down the line.
+                var spans = Math.ceil(line.width / span) + 3;
+                var from = ((Math.round(bird.along * spans) - passed()) % spans + spans) % spans;
+
+                bird.x = firstPole() + (from + bird.at) * span;
+                bird.y = wireAt(from + passed(), bird.wire, bird.at, now);
 
                 if (!bird.away && (Math.hypot(finger.x - bird.x, finger.y - bird.y) < 46 || (whistled > bird.seed * 0.05 && whistled < 0.7))) bird.away = 0.001;
                 if (bird.away) bird.away += delta;
@@ -1349,7 +1377,18 @@
             whistled += delta;
 
             if (whistled < 0.8) {
-                steam.puff(cabX + cab.width * 0.886, cabY, { vx: -10 - Math.random() * 20, vy: -50 - Math.random() * 25, size: 4, grow: 13, life: 1.3 + Math.random() * 0.7, weight: 0.5 });
+                steam.puff(cabX + cab.width * 0.886, cabY, { vx: -10 - trainSpeed * 0.5 - Math.random() * 20, vy: -50 - Math.random() * 25, size: 4, grow: 13, life: 1.3 + Math.random() * 0.7, weight: 0.5 });
+            }
+
+            // It chuffs twice for every turn of the wheels.
+            var chuff = Math.floor(journey / (cab.width * 0.046 * Math.PI));
+
+            if (chuff !== chuffed) {
+                chuffed = chuff;
+
+                for (var puff = 0; puff < 3; puff++) {
+                    steam.puff(cabX + cab.width * 0.886, cabY, { vx: -4 - trainSpeed * 0.5 - Math.random() * 8, vy: -24 - Math.random() * 12, size: 3.5, grow: 6 + Math.random() * 3, life: 2 + Math.random(), weight: 0.5 });
+                }
             }
 
             steam.step(delta);
@@ -1358,7 +1397,7 @@
 
             line.clear();
             steam.draw();
-            embankment.draw();
+            embankment.draw(journey);
             waveArm(line.context, cabX + cab.width * 0.368, cabY + cab.width * 0.155, cab.width * 0.036, whistled);
 
             var context = line.context;
@@ -1367,7 +1406,7 @@
             for (var pole = 0, x = firstPole(); x < line.width + span; pole++, x += span) {
                 context.lineWidth = 2.2;
                 context.beginPath();
-                context.moveTo(x, foot - behindTrain(x));
+                context.moveTo(x, foot);
                 context.lineTo(x, line.height - 132);
                 context.stroke();
 
@@ -1385,12 +1424,49 @@
 
                 for (var strand = 0; strand < 3; strand++) {
                     for (var step = 0; step <= 24; step++) {
-                        context[step ? 'lineTo' : 'moveTo'](x + span * step / 24, wireAt(pole, strand, step / 24, now));
+                        context[step ? 'lineTo' : 'moveTo'](x + span * step / 24, wireAt(pole + passed(), strand, step / 24, now));
                     }
                 }
 
                 context.stroke();
             }
+
+            var ink = context.strokeStyle;
+            var trainLeft = train.getBoundingClientRect().left;
+
+            rolling.forEach(function (car) {
+                var box = car.element.getBoundingClientRect();
+                var left = box.left - trainLeft;
+
+                if (left > line.width || left + box.width < 0) return;
+
+                context.strokeStyle = getComputedStyle(car.element).color;
+
+                car.wheels.forEach(function (wheel) {
+                    spokedWheel(context, left + wheel[0] * box.width, foot - wheel[1] * box.width, wheel[1] * box.width, journey);
+                });
+
+                context.lineWidth = 1.6;
+                context.beginPath();
+
+                if (car.isEngine) {
+                    // The rod that joins the driving wheels.
+                    var radius = 0.046 * box.width;
+                    var turn = journey / radius;
+                    var rodX = left + Math.cos(turn) * radius * 0.55;
+                    var rodY = foot - radius + Math.sin(turn) * radius * 0.55;
+
+                    context.moveTo(rodX + 0.568 * box.width, rodY);
+                    context.lineTo(rodX + 0.864 * box.width, rodY);
+                } else {
+                    context.moveTo(left + box.width * 0.9, foot - box.width * 0.25);
+                    context.lineTo(left + box.width * 1.14, foot - box.width * 0.25);
+                }
+
+                context.stroke();
+            });
+
+            context.strokeStyle = ink;
 
             birds.forEach(function (bird) {
                 // Off in a loop, then back down to the same spot.
