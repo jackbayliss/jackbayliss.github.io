@@ -138,6 +138,23 @@ h2.label {
         animation: page-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s both;
     }
 
+    .post-title {
+        view-transition-name: post-title;
+    }
+
+    ::view-transition-group(post-title) {
+        animation-duration: 0.45s;
+        animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    ::view-transition-old(post-title) {
+        animation-duration: 0.12s;
+    }
+
+    ::view-transition-new(post-title) {
+        animation-duration: 0.25s;
+    }
+
     .hero-title .letter {
         animation: letter-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
         animation-delay: calc(var(--i) * 45ms + 100ms);

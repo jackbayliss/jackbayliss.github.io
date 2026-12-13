@@ -3,10 +3,37 @@
     var finePointer = window.matchMedia('(pointer: fine)').matches;
 
     /*
-     * Firefox logs an error when the page you're leaving is hidden mid-fade. The fade still plays.
+     * Open a post and its title slides from the list into place, then back again when you return.
      */
+    function carryTitle(transition, entry) {
+        if (!transition || !entry || !entry.url) return;
+
+        document.querySelectorAll('.post-row-title, .latest-post-title').forEach(function (title) {
+            var link = title.closest('a');
+            var box = title.getBoundingClientRect();
+
+            if (!link || link.href !== entry.url || box.bottom < 0 || box.top > window.innerHeight) return;
+            if (document.querySelector('[data-carried]')) return;
+
+            title.dataset.carried = '';
+            title.style.viewTransitionName = 'post-title';
+
+            transition.finished.finally(function () {
+                delete title.dataset.carried;
+                title.style.viewTransitionName = '';
+            }).catch(function () {});
+        });
+    }
+
     window.addEventListener('pageswap', function (e) {
+        // Firefox logs an error when the page you're leaving is hidden mid-fade. The fade still plays.
         if (e.viewTransition) e.viewTransition.ready.catch(function () {});
+
+        carryTitle(e.viewTransition, e.activation && e.activation.entry);
+    });
+
+    window.addEventListener('pagereveal', function (e) {
+        carryTitle(e.viewTransition, window.navigation && window.navigation.activation && window.navigation.activation.from);
     });
 
     /*
