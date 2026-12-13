@@ -1,9 +1,9 @@
 ---
-title: "Parallel Laravel Dusk Tests"
+title: "Running Laravel Dusk Tests in Parallel"
 showToc: true
 date: 2026-03-04
 tags: ['PHP', 'Laravel', 'Dusk', 'Testing', 'Performance']
-description: "Running Laravel Dusk tests in parallel off a single ChromeDriver, roughly halving suite time without paying more for CI. Demo and package included."
+description: "Running Laravel Dusk tests in parallel on a single CI runner, nearly halving suite time without paying more for CI. Demo and package included."
 ---
 
 If you've ever used Dusk, you know the following:

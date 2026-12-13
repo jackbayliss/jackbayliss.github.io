@@ -3,7 +3,7 @@ title: ".gitattributes are important, but often forgotten!"
 showToc: false
 date: "2026-08-11"
 tags: ['PHP', 'Git', 'Composer']
-description: ".gitattributes are important, but often forgotten"
+description: "What .gitattributes does, and how export-ignore keeps tests, CI config and other dev files out of your PHP package when people composer install it."
 ---
 
 One thing I notice quite often is that .gitattributes are forgotten, now I actually did this myself... 

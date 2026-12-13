@@ -1,9 +1,9 @@
 ---
-title: "Queue Facade assertPushedTimes  - Laravel v12.49.0"
+title: "Queue::assertPushedTimes() in Laravel v12.49.0"
 showToc: true
 date: 2026-01-28
 tags: ['PHP', 'Laravel', 'Queue', 'Testing']
-description: "Laravel v12.49.0 introduces Queue::assertPushedTimes() for clearer, explicitly typed queue assertions in tests, and fixes a rare deadlock error on DatabaseLock release under concurrent workers."
+description: "Laravel v12.49.0 makes Queue::assertPushedTimes() public for clearer queue tests, and fixes a rare deadlock when releasing database locks."
 ---
 
 I'm fairly sure by this point Taylor Otwell is more than likely fed up with seeing my face, but it was him that said ["we must ship!"](https://www.youtube.com/shorts/eoxn7Jd571Q)

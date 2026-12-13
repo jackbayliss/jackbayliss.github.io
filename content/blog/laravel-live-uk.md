@@ -1,9 +1,9 @@
 ---
-title: "Laravel Live London 2026"
+title: "Laravel Live UK 2026"
 showToc: false
 date: "2026-06-25"
 tags: ['PHP', 'Laravel', 'Conferences', 'Laravel Live']
-description: "Laravel Live UK: value objects, metaprogramming, static analysis and finally meeting people in real life."
+description: "My time at Laravel Live UK 2026 in London: talks on value objects, metaprogramming and static analysis, and finally meeting people in real life."
 ---
 
 So, last week I got the glory of attending my second Laravel event, this one being Laravel Live UK. 
