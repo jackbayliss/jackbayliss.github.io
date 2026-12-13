@@ -426,6 +426,7 @@ a:hover {
 /* Home */
 
 .hero {
+    position: relative;
     padding: 120px 0 88px;
 }
 
@@ -472,6 +473,19 @@ a:hover {
     list-style: none;
     font-size: 17px;
     font-weight: 500;
+}
+
+.hero-skyline {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 430px;
+    aspect-ratio: 860 / 281;
+    background: var(--primary);
+    opacity: 0.42;
+    -webkit-mask: url(/images/skyline.webp) center bottom / 100% auto no-repeat;
+    mask: url(/images/skyline.webp) center bottom / 100% auto no-repeat;
+    pointer-events: none;
 }
 
 .section-heading {
@@ -1349,8 +1363,18 @@ a:hover {
         display: none;
     }
 
+    .hero {
+        padding-bottom: 0;
+    }
+
     .hero-title {
         font-size: 56px;
+    }
+
+    .hero-skyline {
+        position: static;
+        width: min(340px, 100%);
+        margin: 40px 0 0 auto;
     }
 
     .post-title {
@@ -1473,7 +1497,7 @@ a:hover {
     }
 
     .hero {
-        padding: 48px 0 56px;
+        padding: 48px 0 0;
     }
 
     .hero-title {
