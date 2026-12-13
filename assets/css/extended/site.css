@@ -1605,6 +1605,7 @@ h2.label {
     color: var(--primary);
     white-space: nowrap;
     opacity: 0;
+    pointer-events: none;
     transform: translateX(-50%);
     transition: opacity 0.15s ease;
 }
