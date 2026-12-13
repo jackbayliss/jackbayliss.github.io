@@ -27,7 +27,7 @@ We've been working really hard this year, we've probably made the most changes t
 
 All the Laravel staff and everyone were really easy going and cool to talk with, I didn't feel like anyone had an ego, so very nice folks! 
 
-I did also get to attend their VIP event, mainly cos we're going to be / are using Laravel Cloud, so that was also pretty cool..
+I did also get to attend their VIP event, mainly cos we're going to be / are using Laravel Cloud, so that was also pretty cool.. (update: we've moved now, and I wrote about [migrating to Laravel Cloud](/blog/migrating-to-laravel-cloud/))
 
 
 

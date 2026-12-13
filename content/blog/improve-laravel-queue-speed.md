@@ -63,4 +63,8 @@ public function boot(): void
 }
 ```
 
+## What about Laravel Cloud?
+
+If you're using managed queues on Laravel Cloud, this polling is already turned off for you, which also means `queue:pause` won't work. I went over the way round that in my post on [migrating to Laravel Cloud and managed queues](/blog/migrating-to-laravel-cloud/).
+
 That's all for now folks!
