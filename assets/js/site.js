@@ -3,6 +3,13 @@
     var finePointer = window.matchMedia('(pointer: fine)').matches;
 
     /*
+     * Firefox logs an error when the page you're leaving is hidden mid-fade. The fade still plays.
+     */
+    window.addEventListener('pageswap', function (e) {
+        if (e.viewTransition) e.viewTransition.ready.catch(function () {});
+    });
+
+    /*
      * Mobile menu.
      */
     var menuToggle = document.getElementById('menu-toggle');
