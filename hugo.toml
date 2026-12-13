@@ -45,8 +45,8 @@ timeZone = "Europe/London"
   canonicalURL = true
 
 [params.assets]
-  theme_color = "#141312"
-  msapplication_TileColor = "#141312"
+  theme_color = "#131313"
+  msapplication_TileColor = "#131313"
 
 [params.social]
   twitter = "jackbayliss1996"
