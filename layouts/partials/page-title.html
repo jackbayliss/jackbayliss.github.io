@@ -1,0 +1,8 @@
+{{- /* The title for search results and shared links. Set seoTitle when the page's own title is too short to stand alone. */ -}}
+{{- $title := .Title | default site.Title }}
+{{- if .Params.seoTitle }}
+  {{- $title = .Params.seoTitle }}
+{{- else if and (not .IsHome) .Title }}
+  {{- $title = printf "%s | %s" .Title site.Title }}
+{{- end }}
+{{- return $title }}

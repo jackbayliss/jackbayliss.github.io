@@ -33,7 +33,7 @@
   {{- $graph = $graph | append (dict
     "@type" "ProfilePage"
     "url" .Permalink
-    "name" (printf "%s | %s" .Title site.Title)
+    "name" (partial "page-title.html" .)
     "description" .Description
     "mainEntity" $author
   ) }}
@@ -68,7 +68,7 @@
   {{- $graph = $graph | append (dict
     "@type" "Blog"
     "url" .Permalink
-    "name" (printf "%s | %s" .Title site.Title)
+    "name" (partial "page-title.html" .)
     "description" .Description
     "author" $author
   ) }}

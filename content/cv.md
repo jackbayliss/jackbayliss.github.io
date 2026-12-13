@@ -1,5 +1,7 @@
 ---
 title: "CV"
+seoTitle: "Jack Bayliss CV, PHP and Laravel Developer"
+cardTitle: "My CV"
 layout: cv
 description: "Jack Bayliss's CV. Around ten years of PHP and Laravel, currently at Fusions PIM, and one of the top 13 all-time contributors to the Laravel framework."
 intro: 'Ten years of PHP, mostly Laravel. <span class="muted">I work on large supermarket systems at Fusions PIM, and I''m one of the</span> <a href="https://github.com/laravel/framework/graphs/contributors?all=1" target="_blank" rel="noopener">top 13 contributors</a> <span class="muted">to the Laravel framework of all time.</span>'

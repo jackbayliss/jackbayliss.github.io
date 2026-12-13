@@ -1,12 +1,36 @@
-{{- /* A 1200x630 share card with the page title, for pages without their own image. */ -}}
-{{- $mono := resources.Get "fonts/GeistMono-Regular.ttf" }}
-{{- $title := cond .IsHome "Hi, I'm Jack." .Title }}
-{{- $section := cond .IsHome "Software engineer" (cond (eq .Section "blog") "Blog" .Title) }}
+{{- /* A 1200x630 share card that looks like the top of the site, for pages without their own image. */ -}}
+{{- $title := cond .IsHome "Hi, I'm Jack." (.Params.cardTitle | default .Title) }}
+{{- $label := cond (and .IsPage (eq .Section "blog")) "Blog" "PHP and Laravel developer from the Black Country" }}
+
+{{- /* Short titles go big. Long ones, or ones with a very long word, come down to fit. */ -}}
+{{- $length := strings.RuneCount $title }}
+{{- $longest := 1 }}
+{{- range split $title " " }}{{ $longest = math.Max $longest (strings.RuneCount .) }}{{ end }}
+{{- $size := cond (le $length 20) 104 (cond (le $length 48) 84 70) }}
+{{- $size = int (math.Min $size (div 1056.0 (mul $longest 0.56))) }}
+{{- $fits := int (math.Floor (div 1056.0 (mul $size 0.56))) }}
+
+{{- /* Use as few lines as possible, then the narrowest wrap, so no word is left on its own. */ -}}
+{{- $wrapped := slice }}
+{{- range $width := seq $fits -1 (int $longest) }}
+  {{- $lines := slice }}
+  {{- $line := "" }}
+  {{- range split $title " " }}
+    {{- $longer := trim (printf "%s %s" $line .) " " }}
+    {{- if and $line (gt (strings.RuneCount $longer) $width) }}
+      {{- $lines = $lines | append $line }}
+      {{- $line = . }}
+    {{- else }}
+      {{- $line = $longer }}
+    {{- end }}
+  {{- end }}
+  {{- $lines = $lines | append $line }}
+  {{- if or (not $wrapped) (le (len $lines) (len $wrapped)) }}{{ $wrapped = $lines }}{{ end }}
+{{- end }}
 
 {{- $card := resources.Get "images/share-card.png" | images.Filter
-  (images.Text "jackbayliss.com" (dict "font" $mono "color" "#9a948a" "size" 24 "x" 80 "y" 80))
-  (images.Text $title (dict "font" (resources.Get "fonts/SchibstedGrotesk-Medium.ttf") "color" "#ede9e1" "size" 72 "linespacing" 10 "x" 80 "y" 150))
-  (images.Text (printf "Jack Bayliss · %s" $section) (dict "font" $mono "color" "#9a948a" "size" 24 "x" 108 "y" 548))
+  (images.Text (delimit $wrapped "\n") (dict "font" (resources.Get "fonts/Geist-SemiBold.ttf") "color" "#ececec" "size" $size "linespacing" 6 "x" 72 "y" 140))
+  (images.Text $label (dict "font" (resources.Get "fonts/Geist-Medium.ttf") "color" "#999999" "size" 26 "x" 72 "y" 562))
 }}
 
 {{- return $card }}

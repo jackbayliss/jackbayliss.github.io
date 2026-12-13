@@ -1,5 +1,7 @@
 ---
 title: "About"
+seoTitle: "About Jack Bayliss, Laravel Developer"
+cardTitle: "About me"
 layout: about
 description: "Jack Bayliss is a PHP and Laravel developer from Rowley Regis in the Black Country. Into cars, the gym, games and a cat called Swift."
 keywords: ["Jack Bayliss", "Laravel developer", "PHP developer", "Black Country", "Rowley Regis", "web developer"]
