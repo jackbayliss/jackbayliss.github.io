@@ -111,6 +111,12 @@ If you're going to do this, I'd say a staging site or a POC is required. It let 
 
 If you're on plain MySQL locally it won't have the same limits, so you won't see any of it until you're running on the real thing.
 
+### Running Vitess locally with Docker
+
+To get around that, we also built a Vitess Docker image, so our whole dev team get the same constraints locally. If you write a query that goes over 100k rows, it blows up on your machine instead of on staging, or worse, prod.
+
+I'd recommend doing the same, especially if there's a few of you working on the app.
+
 ## Getting the team on board
 
 It was difficult trying to get some of the team on board, as it took a lot of time to make it work right. But after some perseverance, it really did work out, and it's been super stable.
