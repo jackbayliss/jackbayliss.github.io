@@ -1133,24 +1133,25 @@ a:hover {
     background: none;
 }
 
+/* Code blocks without a language have no .highlight wrapper, so the pre gets the box itself. */
 .post-content .highlight,
 .post-content pre {
+    margin: 0 0 24px;
+    border: 1px solid var(--border);
     border-radius: var(--radius);
+    background: var(--code-block-bg);
     overflow: hidden;
 }
 
-.post-content .highlight {
-    border: 1px solid var(--border);
-}
-
 .post-content pre {
+    padding: 20px;
     font-size: 14px;
     line-height: 1.75;
 }
 
 .post-content .highlight pre {
     margin: 0;
-    padding: 20px;
+    border: 0;
     overflow-x: auto;
 }
 
