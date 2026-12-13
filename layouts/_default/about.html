@@ -11,7 +11,7 @@
   </div>
 
   <figure class="me">
-    <img src="/images/me.jpg" alt="Jack" class="lightbox-img">
+    {{ partial "photo.html" (dict "src" "/images/me.jpg" "alt" "Jack" "shape" 1.333 "sizes" "280px") }}
     <figcaption class="label">(This is what I look like mid PR....)</figcaption>
   </figure>
 
@@ -43,7 +43,7 @@
   <ol class="car-grid">
     {{- range $car := .Params.cars }}
     <li class="car">
-      <img src="{{ $car.image }}" alt="{{ $car.name }}" class="lightbox-img" loading="lazy">
+      {{ partial "photo.html" (dict "src" $car.image "alt" $car.name "shape" 0.75 "sizes" "(max-width: 900px) 50vw, 280px" "lazy" true) }}
       <span class="car-caption">
         <span>
           <span class="car-name">{{ $car.name }}</span>
@@ -59,7 +59,7 @@
 
 <section class="section about-row swift">
   <h2 class="label">Swift</h2>
-  <img src="/images/swift.jpg" alt="Swift the cat" class="swift-photo lightbox-img" loading="lazy">
+  {{ partial "photo.html" (dict "src" "/images/swift.jpg" "alt" "Swift the cat" "class" "swift-photo" "shape" 1 "sizes" "280px" "lazy" true) }}
   <p class="swift-caption">This is Swift, my cat. <span class="muted">He doesn't care about programming or cars.</span></p>
 </section>
 

@@ -1,0 +1,12 @@
+{{- /* A photo cropped and shrunk to the size it's shown at. The big one only loads when you open it. */ -}}
+{{- $photo := resources.Get (strings.TrimPrefix "/" .src) }}
+{{- $srcset := slice }}
+{{- $src := "" }}
+{{- range slice 320 640 }}
+  {{- $size := $photo.Fill (printf "%dx%d center webp q75" . (int (mul . $.shape))) }}
+  {{- $srcset = $srcset | append (printf "%s %dw" $size.RelPermalink .) }}
+  {{- $src = $size.RelPermalink }}
+{{- end }}
+{{- $full := $photo.Fit "1600x1600 webp q80" -}}
+<img src="{{ $src }}" srcset="{{ delimit $srcset ", " }}" sizes="{{ .sizes }}" data-full="{{ $full.RelPermalink }}" alt="{{ .alt }}" class="{{ with .class }}{{ . }} {{ end }}lightbox-img"{{ if .lazy }} loading="lazy"{{ end }} decoding="async">
+{{- /**/ -}}

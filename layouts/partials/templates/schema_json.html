@@ -7,7 +7,7 @@
   "@id" (printf "%s#person" site.Home.Permalink)
   "name" site.Params.author
   "url" site.Home.Permalink
-  "image" ("images/me.jpg" | absURL)
+  "image" (resources.Get "images/me.jpg").Permalink
   "jobTitle" "Software Developer"
   "description" site.Params.description
   "homeLocation" (dict "@type" "Place" "name" "Black Country, England")

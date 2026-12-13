@@ -1419,7 +1419,7 @@
             overlay.className = 'lightbox-overlay';
 
             var full = document.createElement('img');
-            full.src = img.src;
+            full.src = img.dataset.full;
             full.alt = img.alt;
             overlay.appendChild(full);
 
