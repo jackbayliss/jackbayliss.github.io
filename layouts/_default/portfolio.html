@@ -10,7 +10,7 @@
 
 {{- with .Params.currently }}
 <section class="section">
-  <h2 class="label"><span class="dot" aria-hidden="true"></span>Currently</h2>
+  <h2 class="label">Currently</h2>
   <p class="section-note">{{ . | safeHTML }}</p>
 </section>
 {{- end }}
@@ -23,7 +23,7 @@
 {{- end }}
 
 <section class="section">
-  <h2 class="label"><span class="dot" aria-hidden="true"></span>Live · {{ len $live }}</h2>
+  <h2 class="label">Live · {{ len $live }}</h2>
   <ul class="project-grid">
     {{- range $live }}
     <li>

@@ -81,12 +81,19 @@ a:hover {
     gap: 8px;
     margin: 0;
     line-height: 20px;
-    font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 400;
+    font-variant-numeric: tabular-nums;
     color: var(--secondary);
     white-space: nowrap;
     flex-shrink: 0;
+}
+
+h2.label {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--primary);
 }
 
 .section {
@@ -205,8 +212,8 @@ a:hover {
 }
 
 .site-clock {
-    font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
     color: var(--secondary);
 }
 
@@ -615,7 +622,7 @@ a:hover {
 }
 
 .timeline-item .label {
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .dot {
@@ -1214,9 +1221,8 @@ a:hover {
 }
 
 .post-content th {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    font-weight: 400;
+    font-size: 15px;
+    font-weight: 500;
     color: var(--secondary);
 }
 
@@ -1246,8 +1252,7 @@ a:hover {
 }
 
 .toc summary {
-    font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 15px;
     color: var(--secondary);
     cursor: pointer;
 }
@@ -1351,8 +1356,7 @@ a:hover {
     padding: 4px 10px;
     border: 1px solid var(--border);
     border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--secondary);
 }
 
