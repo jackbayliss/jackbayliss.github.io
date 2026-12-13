@@ -133,4 +133,4 @@ Log::info('Queue sizes', [
 
 TLDR, if you're on the fence about Laravel Cloud.. just do it. Being able to not worry about servers, being able to scale up and down is great, being able to just focus on the app is massive, and with everything that's been added to the framework recently, it really does just work.
 
-That's all for now folks! Oh, and I also moved us from a generic MySQL provider over to PlanetScale.. but that's a blog post for another day 👀
+That's all for now folks! Oh, and I also moved us from a generic MySQL provider over to PlanetScale.. I've now written about [running PlanetScale on Laravel Cloud](/blog/planetscale-on-laravel-cloud/) too 👀
