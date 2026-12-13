@@ -126,3 +126,5 @@ class WelcomeEmailJob implements ShouldQueue
 ## How does this help?
 
 By reducing the payload, the queue is able to work through it faster as there's less data in the payload for it to deserialize etc. If you have bigger jobs, with more models etc- you can begin to see the benefit of ensuring relations aren't included. But, it's something to consider if you weren't aware about it!
+
+If you want to squeeze a bit more out of your workers, I also wrote about [turning off restart and pause polling](/blog/improve-laravel-queue-speed/).

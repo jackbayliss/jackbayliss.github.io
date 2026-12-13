@@ -47,4 +47,4 @@ I don't have Taylor's phone number, or access to a secret chat. I'm just a rando
 
 Whatever the reason, I feel very privileged. I've got a team and a boss that back me, Taylor taking the time to review my stuff, and a community that's been nothing but welcoming. None of that is down to me.
 
-I don't think I'll ever fully stop asking "why me?".. but honestly, it could just as easily be you. Go make that PR :)
+I don't think I'll ever fully stop asking "why me?".. but honestly, it could just as easily be you. [Go make that PR](/blog/how-to-pr-to-laravel/) :)

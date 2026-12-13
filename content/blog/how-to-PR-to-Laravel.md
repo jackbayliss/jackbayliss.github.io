@@ -6,7 +6,7 @@ tags: ['PHP', 'Laravel', 'Open Source', 'Contributing']
 description: "How to contribute to the Laravel framework in 9 steps: finding a real problem, writing tests, picking the right branch and explaining your pull request."
 ---
 
-I've had a few people message me on Linkedin, of all places?! Asking how to PR to Laravel, or for ideas. There's no "secret method", but I'll outline some great steps to success below. I thought I'd put this out there, as it may not be obvious.
+I've had a few people message me on Linkedin, of all places?! Asking how to PR to Laravel, or for ideas. There's [no "secret method"](/blog/becoming-a-laravel-contributor/), but I'll outline some great steps to success below. I thought I'd put this out there, as it may not be obvious.
 The below isn't a tutorial, so no guarantee it'll work but is generally what I try to follow:
 
 ## 1. Take some time to read the source code

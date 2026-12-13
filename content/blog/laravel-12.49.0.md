@@ -43,6 +43,6 @@ But, realistically.. when it gets to millions of jobs and double digits of worke
 So TLDR is-- because we run multiple workers, sometimes the cache lock table would give concurrency errors because another worker had already cleared it up. If you look at the Laravel source code, they already catch these errors when pruning expired locks, so it's basically the same.
 
 I didn't cover the previous release which was [12.48.0](https://github.com/laravel/framework/releases/tag/v12.48.0) as I didn't fancy boring everyone, but theres quite a few additions. 
-If you use Laravel, or even want to make a PR I'd really recommend reading the changelogs as it may inspire you for more features 🫡
+If you use Laravel, or even want to make a PR I'd really recommend [reading the changelogs](/blog/the-importance-of-reading-laravel-framework-releases/) as it may inspire you for more features 🫡
 
 I'd also like to give a big shoutout to my boss, Wes. If it wasn't for the team or the work ethic I wouldn't be inspired or have the chance/time to even dig into some of the PR's I do. A lot of what we do work wise is dig into things, and do things "the right way" so a lot of the PR's come from pain points.

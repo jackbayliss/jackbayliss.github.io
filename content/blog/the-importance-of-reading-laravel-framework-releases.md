@@ -30,6 +30,6 @@ This is also something AI can help you with, for example by summarising a releas
 
 ## Wrapping up
 
-Make it a habit. Generally a release lands every Tuesday (though sometimes it can be a Wednesday), so make a calendar entry so you don't forget, skim the releases when they land, and ask yourself "could this simplify something in my app?" Even if the answer is usually no, the one time it's yes will make it worth it.
+Make it a habit. Generally a release lands every Tuesday (though sometimes it can be a Wednesday), so make a calendar entry so you don't forget, skim the releases when they land (or [test them before they do](/blog/laravel-13.x-dev-composer/)), and ask yourself "could this simplify something in my app?" Even if the answer is usually no, the one time it's yes will make it worth it.
 
 Over time, that means your app is less complicated in the long run, so it's well worth the few minutes.
