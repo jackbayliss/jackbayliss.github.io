@@ -23,7 +23,7 @@
 {{- end }}
 
 <section class="section">
-  <h2 class="label">Live · {{ len $live }}</h2>
+  <h2 class="label">Live</h2>
   <ul class="project-grid">
     {{- range $live }}
     <li>
@@ -43,7 +43,7 @@
 
 {{- with $confidential }}
 <section class="section">
-  <h2 class="label">Confidential · {{ len . }}</h2>
+  <h2 class="label">Confidential</h2>
   {{- with $.Params.confidential }}
   <p class="section-note">{{ . | safeHTML }}</p>
   {{- end }}
@@ -66,7 +66,7 @@
 {{- end }}
 
 <section class="section">
-  <h2 class="label">Archived · {{ len $archived }}</h2>
+  <h2 class="label">Archived</h2>
   {{- with $.Params.archived }}
   <p class="section-note">{{ . | safeHTML }}</p>
   {{- end }}
