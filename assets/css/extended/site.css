@@ -529,6 +529,58 @@ a:hover {
     color: var(--secondary);
 }
 
+/* Home posts (the latest one large, the rest in a list) */
+
+.home-posts {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: 32px 72px;
+    border-top: 1px solid var(--border);
+}
+
+.home-posts .post-list {
+    border-top: 0;
+}
+
+.home-posts .post-row {
+    line-height: 1.35;
+}
+
+.home-posts li:last-child .post-row {
+    border-bottom: 0;
+}
+
+.latest-post {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-top: 22px;
+}
+
+.latest-post:hover {
+    text-decoration: none;
+}
+
+.latest-post:hover .latest-post-title {
+    color: var(--accent);
+}
+
+.latest-post-title {
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    transition: color 0.15s ease;
+}
+
+.latest-post-excerpt {
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--secondary);
+}
+
 /* Timeline */
 
 .timeline {
@@ -1307,6 +1359,15 @@ a:hover {
 
     .page-intro-title {
         font-size: 36px;
+    }
+
+    .home-posts {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .latest-post-title {
+        font-size: 27px;
     }
 
     .timeline {

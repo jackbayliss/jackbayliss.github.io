@@ -1,5 +1,5 @@
 {{- define "main" }}
-{{- $posts := (where site.RegularPages "Section" "blog").ByDate.Reverse | first 4 }}
+{{- $posts := (where site.RegularPages "Section" "blog").ByDate.Reverse | first 5 }}
 
 <section class="hero">
   <h1 class="hero-title" data-letters>Hi, I'm Jack.</h1>
@@ -20,16 +20,27 @@
     <h2 class="label">Blog posts</h2>
     <a href="{{ "blog/" | absURL }}" class="label">All blog posts &rarr;</a>
   </div>
-  <ul class="post-list">
-    {{- range $posts }}
-    <li>
-      <a href="{{ .Permalink }}" class="post-row">
-        <span class="post-row-title">{{ .Title }}</span>
-        <time class="label" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2006" }}</time>
-      </a>
-    </li>
+
+  <div class="home-posts">
+    {{- with index $posts 0 }}
+    <a href="{{ .Permalink }}" class="latest-post">
+      <time class="label" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2006" }}</time>
+      <span class="latest-post-title">{{ .Title }}</span>
+      <span class="latest-post-excerpt">{{ .Description }}</span>
+    </a>
     {{- end }}
-  </ul>
+
+    <ul class="post-list">
+      {{- range after 1 $posts }}
+      <li>
+        <a href="{{ .Permalink }}" class="post-row">
+          <span class="post-row-title">{{ .Title }}</span>
+          <time class="label" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2006" }}</time>
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+  </div>
 </section>
 
 <section class="section">
