@@ -1747,8 +1747,8 @@ button#theme-toggle {
 }
 
 .engine {
-    --part: url(/images/pit/engine.webp);
-    --fill: url(/images/pit/engine-fill.webp);
+    --part: url(/images/pit/locomotive.webp);
+    --fill: url(/images/pit/locomotive-fill.webp);
 }
 
 .engine::before {
@@ -1768,9 +1768,9 @@ button#theme-toggle {
     .train .wagon::before { width: 64px; }
 }
 
-.wagon.is-full { --part: url(/images/pit/wagon-full.webp); --fill: url(/images/pit/wagon-full-fill.webp); }
-.wagon.is-sheeted { --part: url(/images/pit/wagon-sheeted.webp); --fill: url(/images/pit/wagon-sheeted-fill.webp); }
-.wagon.is-empty { --part: url(/images/pit/wagon-empty.webp); --fill: url(/images/pit/wagon-empty-fill.webp); }
+.wagon.is-full { --part: url(/images/pit/truck-full.webp); --fill: url(/images/pit/truck-full-fill.webp); }
+.wagon.is-sheeted { --part: url(/images/pit/truck-sheeted.webp); --fill: url(/images/pit/truck-sheeted-fill.webp); }
+.wagon.is-empty { --part: url(/images/pit/truck-empty.webp); --fill: url(/images/pit/truck-empty-fill.webp); }
 
 .train .wagon:hover,
 .train .wagon:focus-visible {
@@ -1931,8 +1931,8 @@ button#theme-toggle {
 .tub {
     width: 30px;
     aspect-ratio: 180 / 140;
-    -webkit-mask: var(--wheels), url(/images/pit/wagon-full.webp) center / 100% 100%;
-    mask: var(--wheels), url(/images/pit/wagon-full.webp) center / 100% 100%;
+    -webkit-mask: var(--wheels), url(/images/pit/truck-full.webp) center / 100% 100%;
+    mask: var(--wheels), url(/images/pit/truck-full.webp) center / 100% 100%;
     --wheels: radial-gradient(circle at 40% 87%, #000 9%, transparent 11%), radial-gradient(circle at 82% 87%, #000 9%, transparent 11%);
 }
 
