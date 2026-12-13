@@ -18,7 +18,7 @@ Here's an example:
 # for every file (*), automatically detect whether it's text or binary, and if it's text, normalize its line endings
 * text=auto
 
-# These attributes say waht driver to use when diffs happen in these files
+# These attributes say what driver to use when diffs happen in these files
 *.blade.php diff=html 
 *.css diff=css
 *.html diff=html

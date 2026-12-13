@@ -17,19 +17,19 @@ There were many epic talks, and to be honest, I won't go over each one. But ther
 I saw sooooo many people whose faces I know from the internet...
 Big man Taylor Otwell, Mathias Hansen of Geocodio, "mortal enemy" Luke Kuzmish, Andy Hinkle, Caleb White and Andrew Mast to name a few (If I missed your name its nothing personal just cant name everyone!). I also got to meet many of the Laravel staff team, which is always cool. I realised I'm kind of an introvert - I guess mainly because I work remotely - but come and speak to me and I open up! I also got to speak to a lot of US companies and other developers I don't know, whether that was companies introducing themselves, discussions around Planetscale, how to do a PR, or generally what people are using Laravel for. It was all awesome conversations.
 
-<img src="/images/me-n-taylor.jpg" alt="Me and Taylor Otwell" width="320">
+<img src="/images/me-n-taylor.jpg" alt="Jack Bayliss with Taylor Otwell at Laracon USA 2026" width="320" height="427" loading="lazy">
 
 ## USA, USA!
 
 I used Laracon as an excuse to take some holiday, and also took the Mrs. It was my first time in the States, and one of the longest flights of my life (I'm a pretty bad flyer). But Boston was awesome. I think I'd definitely go back - I still can't quite get my head around the fact that a Big Gulp is $1.75 for like a litre. I got to eat all the food we don't get over here: Cheesecake Factory, Raising Cane's... and Jersey Mike's. I must say the food was pretty good, though everything feels way more expensive compared to here in the UK.
 
-<img src="/images/jersey-mikes.jpg" alt="Jersey Mikes" width="320">
+<img src="/images/jersey-mikes.jpg" alt="Jersey Mike's in Boston" width="320" height="300" loading="lazy">
 
 ## Obsession
 
 I find when I go on holiday I need to see what the team back in England are doing, and find myself dipping in and leaving a few comments here and there. It's the same for the Laravel Framework - one of the nights I found myself sorting a Monolog issue, which I probably could have left for someone else to pick up. I guess my thinking is, if not me, then who else? Though I did try to refrain! I guess this is just a note to say I did actually enjoy the holiday and Laracon.
 
-<img src="/images/me-on-stage.jpg" alt="Me on stage" width="320">
+<img src="/images/me-on-stage.jpg" alt="Jack Bayliss on stage at Laracon USA 2026" width="320" height="171" loading="lazy">
 
 ## Takeaways
 

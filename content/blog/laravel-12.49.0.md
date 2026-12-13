@@ -21,16 +21,16 @@ Currently, when you want to assert a Job that's been pushed to the queue a certa
 
 But,the second parameter is typed as a callback, which makes it confusing for reviews or anyone that hasn't touched it for a while.
 
-<img src="/images/assert-pushed.png" alt="assert pushed">
+<img src="/images/assert-pushed.png" alt="PhpStorm showing the second argument of Queue::assertPushed() as callback" width="484" height="32">
 
-[assertPushedTimes public is now public](https://github.com/laravel/framework/pull/58511) so, we can now do the below - which reads more explicitly!
+[assertPushedTimes is now public](https://github.com/laravel/framework/pull/58511) so, we can now do the below - which reads more explicitly!
 
 ```php
         Queue::assertPushedTimes(SomeJob::class, 2);
 ```
 and as you can see, its typed properly so no confusion...
 
-<img src="/images/assert-pushed-times.png" alt="assert pushed">
+<img src="/images/assert-pushed-times.png" alt="PhpStorm showing the second argument of Queue::assertPushedTimes() as times" width="594" height="43">
 
 
 ## Ignore deadlock on DatabaseLock release
