@@ -2,7 +2,7 @@
 
 <article class="post">
   <aside class="post-aside">
-    <a href="{{ "blog/" | absURL }}" class="label">&larr; All posts</a>
+    <a href="{{ "blog/" | absURL }}" class="label">All posts</a>
     <span class="post-meta-list">
       <time class="label" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
       <span class="label">{{ .ReadingTime }} min read</span>
@@ -41,13 +41,13 @@
     <nav class="post-pager" aria-label="More posts">
       {{- with .PrevInSection }}
       <a href="{{ .Permalink }}">
-        <span class="label">&larr; Older</span>
+        <span class="label">Older</span>
         <span>{{ .Title }}</span>
       </a>
       {{- end }}
       {{- with .NextInSection }}
       <a href="{{ .Permalink }}" class="post-pager-newer">
-        <span class="label">Newer &rarr;</span>
+        <span class="label">Newer</span>
         <span>{{ .Title }}</span>
       </a>
       {{- end }}
