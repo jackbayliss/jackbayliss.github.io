@@ -463,42 +463,21 @@ a:hover {
     text-underline-offset: 5px;
 }
 
-.home-grid {
-    display: grid;
-    grid-template-columns: 8fr 3fr;
-    gap: 32px 80px;
-}
-
-.home-grid p {
-    margin: 20px 0 0;
-    font-size: 18px;
-    line-height: 1.6;
-}
-
-.home-grid p a {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 5px;
+.hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 17px;
+    font-weight: 500;
 }
 
 .section-heading {
     display: flex;
     justify-content: space-between;
     padding-bottom: 20px;
-}
-
-.home-grid h2.label {
-    display: flex;
-}
-
-.link-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin: 20px 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 18px;
 }
 
 /* Post lists */
@@ -1330,14 +1309,6 @@ a:hover {
         font-size: 36px;
     }
 
-    .home-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .home-writing {
-        grid-column: 1 / -1;
-    }
-
     .timeline {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1466,7 +1437,6 @@ a:hover {
     }
 
     .about-intro,
-    .home-grid,
     .archive-year,
     .about-row,
     .swift {

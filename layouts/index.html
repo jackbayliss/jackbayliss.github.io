@@ -8,34 +8,28 @@
     <a href="https://github.com/search?q=is%3Apr+author%3Ajackbayliss+is%3Amerged&type=pullrequests" target="_blank" rel="noopener">open source</a>
     and help keep systems used by one of the UK's biggest supermarkets ticking over.
   </p>
+  <ul class="hero-links">
+    <li><a href="https://github.com/jackbayliss" target="_blank" rel="noopener">GitHub &nearr;</a></li>
+    <li><a href="https://x.com/jackbayliss1996" target="_blank" rel="noopener">X / Twitter &nearr;</a></li>
+    <li><a href="mailto:jack@jackbayliss.com">Send a message &nearr;</a></li>
+  </ul>
 </section>
 
-<section class="section home-grid">
-  <div class="home-writing">
-    <div class="section-heading">
-      <span class="label">Blog posts</span>
-      <a href="{{ "blog/" | absURL }}" class="label">All blog posts &rarr;</a>
-    </div>
-    <ul class="post-list">
-      {{- range $posts }}
-      <li>
-        <a href="{{ .Permalink }}" class="post-row">
-          <span class="post-row-title">{{ .Title }}</span>
-          <time class="label" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2006" }}</time>
-        </a>
-      </li>
-      {{- end }}
-    </ul>
+<section class="section">
+  <div class="section-heading">
+    <h2 class="label">Blog posts</h2>
+    <a href="{{ "blog/" | absURL }}" class="label">All blog posts &rarr;</a>
   </div>
-
-  <div>
-    <h2 class="label">Elsewhere</h2>
-    <ul class="link-list">
-      <li><a href="https://github.com/jackbayliss" target="_blank" rel="noopener">GitHub &nearr;</a></li>
-      <li><a href="https://x.com/jackbayliss1996" target="_blank" rel="noopener">X / Twitter &nearr;</a></li>
-      <li><a href="mailto:jack@jackbayliss.com">Send a message &nearr;</a></li>
-    </ul>
-  </div>
+  <ul class="post-list">
+    {{- range $posts }}
+    <li>
+      <a href="{{ .Permalink }}" class="post-row">
+        <span class="post-row-title">{{ .Title }}</span>
+        <time class="label" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2006" }}</time>
+      </a>
+    </li>
+    {{- end }}
+  </ul>
 </section>
 
 <section class="section">
