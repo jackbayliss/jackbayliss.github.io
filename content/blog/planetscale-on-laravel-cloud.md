@@ -8,7 +8,7 @@ description: "How we moved a 15-year-old Laravel app to PlanetScale on Laravel P
 
 So, at the end of my [Laravel Cloud post](/blog/migrating-to-laravel-cloud/) I said I'd also moved us over to [PlanetScale](https://planetscale.com), and that it was a blog post for another day.. well, here it is!
 
-Our 15-year-old Laravel app now runs on Laravel Cloud, with PlanetScale as the MySQL database. This is what it took to get there, what broke, and the bits I ended up PR'ing to Laravel.
+Our 15-year-old Laravel app now runs on Laravel Cloud, with PlanetScale as the MySQL database. This is what it took to get there, and what broke along the way.
 
 ## What we had before
 
@@ -72,7 +72,7 @@ try {
 
 Which works, but there's a couple of gremlins. `DB::statement()` only sets it on the write connection, so if you have read replicas your `SELECT` can still hit the limit. And if you forget to switch it back, it leaks into the next job or request.
 
-I'd been macro'ing this in our app, but figured other folks on PlanetScale would need it too, so I [PR'd `DB::olap()`](https://github.com/laravel/framework/pull/61932) and it's in **Laravel v13.36.0 and above**:
+We were macro'ing this in our app, so I [PR'd it to Laravel](https://github.com/laravel/framework/pull/61932). If you're on **v13.36.0 and above** you can just use `DB::olap()`:
 
 ```php
 $revenue = DB::olap(fn () => Order::query()
@@ -91,7 +91,7 @@ One thing to note, OLAP only helps with rows you're getting back. Updates and de
 
 This is the other one that'll catch you out on an older app. If a transaction runs for longer than 20 seconds it gets killed, and the error has `exceeded timeout: 20s` in it.
 
-We'd only find out about a slow one once that had already happened, so I [PR'd `DB::whenTransactionRunsLongerThan()`](https://github.com/laravel/framework/pull/62423) which lets you see them creeping up. It's in **Laravel v13.44.0 and above**:
+We'd only find out about a slow one once that had already happened. From **Laravel v13.44.0** there's [`DB::whenTransactionRunsLongerThan()`](https://github.com/laravel/framework/pull/62423), which lets you see them creeping up:
 
 ```php
 DB::whenTransactionRunsLongerThan(CarbonInterval::seconds(15), function ($connection, $event, $duration) {
@@ -103,7 +103,7 @@ DB::whenTransactionRunsLongerThan(CarbonInterval::seconds(15), function ($connec
 
 When PlanetScale does a version upgrade it swaps to a new primary, and if you have a query still running on the old one after the grace period, it gets killed with `QueryList.TerminateAll()`.
 
-This one caught us out, so [I PR'd that too](https://github.com/laravel/framework/pull/62270). From **Laravel v13.40.0** it's treated as a lost connection, so Laravel will reconnect and retry the query (as long as you're not in a transaction).
+This one caught us out. From **Laravel v13.40.0** [it's treated as a lost connection](https://github.com/laravel/framework/pull/62270), so Laravel will reconnect and retry the query (as long as you're not in a transaction).
 
 ## You need a PlanetScale staging site or POC first
 
