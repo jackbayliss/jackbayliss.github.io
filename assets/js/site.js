@@ -1586,46 +1586,81 @@
     }
 
     /*
-     * On the 404 page your pointer is the lamp. It swings on its own until you move.
+     * On the 404 page a wagon runs away down the line and into the buffers. Give it a shove.
      */
-    var lost = document.querySelector('[data-lamp]');
+    var siding = document.querySelector('[data-siding]');
 
-    if (lost) {
-        var dark = lost.querySelector('.lost-pit');
-        var target = null;
-        var rest = window.innerWidth > 900 ? { x: 0.72, y: 0.42 } : { x: 0.55, y: 0.82 };
-        var lamp = { x: dark.offsetWidth * rest.x, y: dark.offsetHeight * rest.y };
+    if (siding) {
+        var yard = easel(siding.querySelector('canvas'));
+        var track = ground(yard);
+        var spilt = coal(yard);
+        var runaway = siding.querySelector('.wagon');
+        var rolled = { x: reducedMotion ? siding.offsetWidth : -260, speed: reducedMotion ? 0 : 210, squash: 0 };
 
-        var light = function () {
-            dark.style.setProperty('--x', lamp.x.toFixed(1) + 'px');
-            dark.style.setProperty('--y', lamp.y.toFixed(1) + 'px');
-        };
+        // The buffers sit at the edge of the page content.
+        var buffers = function () { return siding.offsetWidth - Math.max(24, (siding.offsetWidth - 1088) / 2) - 40; };
 
-        var swing = function (now) {
-            var to = target || {
-                x: dark.offsetWidth * (rest.x + Math.sin(now / 2600) * 0.14),
-                y: dark.offsetHeight * (rest.y + Math.cos(now / 1900) * 0.06),
-            };
+        runaway.addEventListener('click', function () { rolled.speed = -260; });
 
-            lamp.x += (to.x - lamp.x) * 0.09;
-            lamp.y += (to.y - lamp.y) * 0.09;
-            light();
-            requestAnimationFrame(swing);
-        };
+        animate(siding, function (delta, now, draw) {
+            var width = runaway.offsetWidth;
+            var stop = buffers() - 14 - width;
 
-        light();
+            // It's slightly downhill, so it always rolls back to the buffers.
+            rolled.speed += 70 * delta;
+            rolled.x += rolled.speed * delta;
+            rolled.squash *= Math.pow(0.002, delta);
 
-        lost.addEventListener('pointermove', function (e) {
-            var box = dark.getBoundingClientRect();
-            target = { x: e.clientX - box.left, y: e.clientY - box.top };
+            if (rolled.x > stop) {
+                rolled.x = stop;
 
-            if (reducedMotion) {
-                lamp = target;
-                light();
+                if (rolled.speed > 30) {
+                    rolled.squash = Math.min(9, rolled.speed / 24);
+                    spilt.spill(stop + width * 0.45, yard.height - 14 - width * 0.72, width * 0.45, rolled.speed * 0.5, Math.round(rolled.speed / 24));
+                }
+
+                rolled.speed = rolled.speed > 30 ? rolled.speed * -0.48 : 0;
             }
-        });
 
-        if (!reducedMotion) requestAnimationFrame(swing);
+            spilt.step(delta);
+            if (!draw) return;
+
+            runaway.style.transform = 'translateX(' + (rolled.x + rolled.squash * 0.6).toFixed(1) + 'px)';
+
+            yard.clear();
+            track.draw();
+            spilt.draw();
+
+            var context = yard.context;
+            var foot = yard.height - 14;
+            var post = buffers();
+            var head = post - 14 + rolled.squash;
+
+            // A post, a strut to hold it up, and something to run into.
+            context.lineWidth = 5;
+            context.beginPath();
+            context.moveTo(post + 4, foot);
+            context.lineTo(post + 4, foot - width * 0.52);
+            context.moveTo(post + 4, foot - width * 0.42);
+            context.lineTo(post + 34, foot);
+            context.stroke();
+            context.lineWidth = 3;
+            context.beginPath();
+            context.moveTo(head, foot - width * 0.28);
+            context.lineTo(post + 4, foot - width * 0.28);
+            context.stroke();
+            context.lineWidth = 4;
+            context.beginPath();
+            context.moveTo(head, foot - width * 0.36);
+            context.lineTo(head, foot - width * 0.2);
+            context.stroke();
+
+            context.strokeStyle = getComputedStyle(runaway).color;
+
+            [0.4, 0.82].forEach(function (wheel) {
+                spokedWheel(context, rolled.x + rolled.squash * 0.6 + wheel * width, foot - width * 0.1, width * 0.1, rolled.x);
+            });
+        });
     }
 
     /*
