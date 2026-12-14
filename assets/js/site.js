@@ -2,38 +2,9 @@
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var finePointer = window.matchMedia('(pointer: fine)').matches;
 
-    /*
-     * Open a post and its title slides from the list into place, then back again when you return.
-     */
-    function carryTitle(transition, entry) {
-        if (!transition || !entry || !entry.url) return;
-
-        document.querySelectorAll('.post-row-title, .latest-post-title').forEach(function (title) {
-            var link = title.closest('a');
-            var box = title.getBoundingClientRect();
-
-            if (!link || link.href !== entry.url || box.bottom < 0 || box.top > window.innerHeight) return;
-            if (document.querySelector('[data-carried]')) return;
-
-            title.dataset.carried = '';
-            title.style.viewTransitionName = 'post-title';
-
-            transition.finished.finally(function () {
-                delete title.dataset.carried;
-                title.style.viewTransitionName = '';
-            }).catch(function () {});
-        });
-    }
-
     window.addEventListener('pageswap', function (e) {
         // Firefox logs an error when the page you're leaving is hidden mid-fade. The fade still plays.
         if (e.viewTransition) e.viewTransition.ready.catch(function () {});
-
-        carryTitle(e.viewTransition, e.activation && e.activation.entry);
-    });
-
-    window.addEventListener('pagereveal', function (e) {
-        carryTitle(e.viewTransition, window.navigation && window.navigation.activation && window.navigation.activation.from);
     });
 
     /*
@@ -55,6 +26,25 @@
             if (e.key === 'Escape') setMenu(false);
         });
     }
+
+    /*
+     * On a phone the header gets out of the way as you read, and comes back when you scroll up.
+     */
+    var header = document.querySelector('.site-header');
+    var scrolled = window.scrollY;
+
+    onScroll(function () {
+        // Safari bounces past both ends of the page, which isn't you changing direction.
+        var end = document.documentElement.scrollHeight - window.innerHeight;
+        var at = Math.max(0, Math.min(end, window.scrollY));
+
+        header.classList.toggle('is-floating', at > 0);
+
+        if (Math.abs(at - scrolled) < 8 && at > 0) return;
+
+        header.classList.toggle('is-away', at > scrolled && at > 80);
+        scrolled = at;
+    });
 
     /*
      * "Hi, I'm Jack." letters lift towards the pointer.
@@ -105,17 +95,19 @@
     /*
      * Header clock, always UK time.
      */
-    var clock = document.querySelector('[data-clock]');
+    var clocks = document.querySelectorAll('[data-clock]');
 
-    if (clock) {
+    if (clocks.length) {
         var time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
 
         var tick = function () {
-            clock.textContent = "It's " + time.format(new Date()) + ' for me';
+            clocks.forEach(function (clock) {
+                clock.textContent = "It's " + time.format(new Date()) + ' for me';
+                clock.hidden = false;
+            });
         };
 
         tick();
-        clock.hidden = false;
         setInterval(tick, 1000 * 30);
     }
 
@@ -776,6 +768,17 @@
     }
 
     /*
+     * A bird on the wing, a long way off.
+     */
+    function wings(context, flap) {
+        context.beginPath();
+        context.moveTo(-8, -3 - flap * 5);
+        context.quadraticCurveTo(-3, -5, 0, -2);
+        context.quadraticCurveTo(3, -5, 8, -3 - flap * 5);
+        context.stroke();
+    }
+
+    /*
      * A spoked wheel that's turned as far as it's rolled.
      */
     function spokedWheel(context, x, y, radius, travelled) {
@@ -1277,6 +1280,48 @@
             whistled = 0;
         });
 
+        var touched = false;
+
+        var pick = function (wagon) {
+            slack.forEach(function (coupling) { coupling.wagon.classList.toggle('is-picked', coupling.wagon === wagon); });
+
+            if (!wagon) return;
+
+            // Keep the whole name on the screen.
+            var name = wagon.querySelector('span');
+            name.style.marginLeft = '';
+
+            var box = name.getBoundingClientRect();
+            var over = Math.max(0, 16 - box.left) - Math.max(0, box.right + 16 - window.innerWidth);
+
+            name.style.marginLeft = over + 'px';
+        };
+
+        document.addEventListener('pointerdown', function (e) {
+            touched = e.pointerType === 'touch';
+
+            if (!e.target.closest('.wagon')) pick(null);
+        });
+
+        // You can't hover with a finger, so the first tap says what's in the wagon and the second takes you there.
+        train.addEventListener('click', function (e) {
+            var wagon = e.target.closest('.wagon');
+            if (!wagon) return;
+
+            if (touched && e.detail && !wagon.classList.contains('is-picked')) {
+                e.preventDefault();
+                e.stopPropagation();
+                pick(wagon);
+
+                return;
+            }
+
+            pick(null);
+
+            document.querySelectorAll('.is-found').forEach(function (project) { project.classList.remove('is-found'); });
+            document.getElementById(decodeURIComponent(wagon.hash.slice(1))).classList.add('is-found');
+        }, true);
+
         // Tabbing to a wagon that's off the screen brings it round.
         train.addEventListener('focusin', function (e) {
             train.scrollLeft = 0;
@@ -1293,7 +1338,7 @@
         animate(train, function (delta) {
             if (reducedMotion) return;
 
-            var busy = train.querySelector('.wagon:hover, .wagon:focus-visible');
+            var busy = train.querySelector('.wagon:hover, .wagon:focus-visible, .wagon.is-picked');
             var nose = trainSet.offsetLeft + trainSet.offsetWidth;
             var length = nose - trainSet.lastElementChild.offsetLeft - trainSet.offsetLeft;
 
@@ -1469,7 +1514,7 @@
             }
 
             var ink = context.strokeStyle;
-            var trainLeft = train.getBoundingClientRect().left;
+            var trainLeft = train.querySelector('canvas').getBoundingClientRect().left;
 
             rolling.forEach(function (car) {
                 var box = car.element.getBoundingClientRect();
@@ -1517,11 +1562,7 @@
 
                 if (bird.away) {
                     context.lineWidth = 1.4;
-                    context.beginPath();
-                    context.moveTo(-8, -3 - flap * 5);
-                    context.quadraticCurveTo(-3, -5, 0, -2);
-                    context.quadraticCurveTo(3, -5, 8, -3 - flap * 5);
-                    context.stroke();
+                    wings(context, flap);
                 } else {
                     context.rotate(Math.sin(now * 0.7 + bird.seed * 3) > 0.93 ? 0.35 : 0);
                     context.beginPath();
@@ -1586,79 +1627,79 @@
     }
 
     /*
-     * On the 404 page a wagon runs away down the line and into the buffers. Give it a shove.
+     * The 404 page is above the clouds, in the balloon that went up from Wolverhampton in 1862.
+     * Tap it and they'll throw a sandbag out.
      */
-    var siding = document.querySelector('[data-siding]');
+    var aloft = document.querySelector('[data-sky]');
 
-    if (siding) {
-        var yard = easel(siding.querySelector('canvas'));
-        var track = ground(yard);
-        var spilt = coal(yard);
-        var runaway = siding.querySelector('.wagon');
-        var rolled = { x: reducedMotion ? siding.offsetWidth : -260, speed: reducedMotion ? 0 : 210, squash: 0 };
+    if (aloft) {
+        var air = easel(aloft.querySelector('canvas'));
+        var balloon = aloft.querySelector('.balloon');
+        var driftBy = landscape(aloft);
+        var lift = { height: -0.75, speed: 0, rock: 0 };
+        var sandbags = [];
+        var flock = [[0, 0], [26, 15], [47, -7], [66, 22]];
 
-        // The buffers sit at the edge of the page content.
-        var buffers = function () { return siding.offsetWidth - Math.max(24, (siding.offsetWidth - 1088) / 2) - 40; };
+        balloon.addEventListener('click', function () {
+            var box = balloon.getBoundingClientRect();
+            var within = aloft.getBoundingClientRect();
+            var side = Math.random() < 0.5 ? 0.35 : 0.65;
 
-        runaway.addEventListener('click', function () { rolled.speed = -260; });
+            sandbags.push({ x: box.left - within.left + box.width * side, y: box.top - within.top + box.height * 0.9, speed: 0, spin: (side - 0.5) * 3, age: 0 });
 
-        animate(siding, function (delta, now, draw) {
-            var width = runaway.offsetWidth;
-            var stop = buffers() - 14 - width;
+            lift.speed = Math.min(0.2, lift.speed + 0.13);
+            lift.rock += (side - 0.5) * 16;
+        });
 
-            // It's slightly downhill, so it always rolls back to the buffers.
-            rolled.speed += 70 * delta;
-            rolled.x += rolled.speed * delta;
-            rolled.squash *= Math.pow(0.002, delta);
+        animate(aloft, function (delta, now, draw) {
+            // It finds its own level, so it comes up through the clouds and settles.
+            lift.speed -= (lift.height * 0.55 + lift.speed * 1.15) * delta;
+            lift.height += lift.speed * delta;
+            lift.rock *= Math.pow(0.45, delta);
 
-            if (rolled.x > stop) {
-                rolled.x = stop;
+            sandbags = sandbags.filter(function (bag) {
+                bag.speed += 520 * delta;
+                bag.y += bag.speed * delta;
+                bag.age += delta;
 
-                if (rolled.speed > 30) {
-                    rolled.squash = Math.min(9, rolled.speed / 24);
-                    spilt.spill(stop + width * 0.45, yard.height - 14 - width * 0.72, width * 0.45, rolled.speed * 0.5, Math.round(rolled.speed / 24));
-                }
+                return bag.y < air.height;
+            });
 
-                rolled.speed = rolled.speed > 30 ? rolled.speed * -0.48 : 0;
-            }
-
-            spilt.step(delta);
             if (!draw) return;
 
-            runaway.style.transform = 'translateX(' + (rolled.x + rolled.squash * 0.6).toFixed(1) + 'px)';
+            var tall = balloon.offsetHeight;
+            var across = Math.sin(now * 0.21) * 16;
+            var up = lift.height * tall + Math.sin(now * 0.7) * 6;
+            var lean = Math.sin(now * 0.45) * 1.1 + Math.sin(now * 2.2) * lift.rock * 0.3;
 
-            yard.clear();
-            track.draw();
-            spilt.draw();
+            balloon.style.transform = 'translate(' + across.toFixed(1) + 'px, ' + (-up).toFixed(1) + 'px) rotate(' + lean.toFixed(2) + 'deg)';
+            driftBy(now * 16);
 
-            var context = yard.context;
-            var foot = yard.height - 14;
-            var post = buffers();
-            var head = post - 14 + rolled.squash;
+            var context = air.context;
 
-            // A post, a strut to hold it up, and something to run into.
-            context.lineWidth = 5;
-            context.beginPath();
-            context.moveTo(post + 4, foot);
-            context.lineTo(post + 4, foot - width * 0.52);
-            context.moveTo(post + 4, foot - width * 0.42);
-            context.lineTo(post + 34, foot);
-            context.stroke();
-            context.lineWidth = 3;
-            context.beginPath();
-            context.moveTo(head, foot - width * 0.28);
-            context.lineTo(post + 4, foot - width * 0.28);
-            context.stroke();
-            context.lineWidth = 4;
-            context.beginPath();
-            context.moveTo(head, foot - width * 0.36);
-            context.lineTo(head, foot - width * 0.2);
-            context.stroke();
+            air.clear();
 
-            context.strokeStyle = getComputedStyle(runaway).color;
+            sandbags.forEach(function (bag) {
+                context.save();
+                context.translate(bag.x, bag.y);
+                context.rotate(bag.spin * bag.age);
+                context.beginPath();
+                context.ellipse(0, 0, 4.6, 6.4, 0, 0, 7);
+                context.rect(-2, -9, 4, 4);
+                context.fill();
+                context.restore();
+            });
 
-            [0.4, 0.82].forEach(function (wheel) {
-                spokedWheel(context, rolled.x + rolled.squash * 0.6 + wheel * width, foot - width * 0.1, width * 0.1, rolled.x);
+            // A few birds come by now and then, and give it a wide berth.
+            var past = (now * 34 + air.width * 0.3) % (air.width + 900);
+
+            context.lineWidth = 1.4;
+
+            flock.forEach(function (bird, i) {
+                context.save();
+                context.translate(past - bird[0] - 60, air.height * 0.69 + bird[1] + Math.sin(now * 0.8 + i) * 5);
+                wings(context, Math.sin(now * 9 + i * 1.7) * (Math.sin(now * 0.9 + i) > -0.3 ? 1 : 0.15));
+                context.restore();
             });
         });
     }

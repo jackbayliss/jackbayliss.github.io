@@ -1,18 +1,20 @@
 {{- define "main" }}
 
-<header class="page-intro has-siding">
+<header class="page-intro has-sky">
   <span class="label">404</span>
   <h1 class="page-intro-title">
-    End of the line. <span class="muted">There's nothing at this address.</span>
+    You've drifted off. <span class="muted">There's nothing up here.</span>
   </h1>
   <nav class="not-found-links" aria-label="Somewhere else">
     <a href="{{ "" | absLangURL }}">Back home</a>
     <a href="{{ "blog/" | absURL }}">Read the blog</a>
   </nav>
 
-  <div class="siding" aria-hidden="true" data-siding>
+  <div class="sky" aria-hidden="true" data-sky>
+    <i class="scenery is-far" data-speed="0.3"></i>
     <canvas></canvas>
-    <span class="wagon is-full"></span>
+    <div class="cutout balloon"></div>
+    <i class="scenery is-near" data-speed="1"></i>
   </div>
 </header>
 

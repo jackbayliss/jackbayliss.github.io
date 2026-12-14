@@ -138,23 +138,6 @@ h2.label {
         animation: page-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s both;
     }
 
-    .post-title {
-        view-transition-name: post-title;
-    }
-
-    ::view-transition-group(post-title) {
-        animation-duration: 0.45s;
-        animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    ::view-transition-old(post-title) {
-        animation-duration: 0.12s;
-    }
-
-    ::view-transition-new(post-title) {
-        animation-duration: 0.25s;
-    }
-
     .hero-title .letter {
         animation: letter-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
         animation-delay: calc(var(--i) * 45ms + 100ms);
@@ -164,14 +147,12 @@ h2.label {
 @keyframes page-out {
     to {
         opacity: 0;
-        transform: translateY(-8px);
     }
 }
 
 @keyframes page-in {
     from {
         opacity: 0;
-        transform: translateY(14px);
     }
 }
 
@@ -236,6 +217,10 @@ h2.label {
     border: 0;
     font-weight: inherit;
     color: var(--primary);
+}
+
+.menu-extra {
+    display: none;
 }
 
 .site-clock {
@@ -564,8 +549,12 @@ button#theme-toggle {
 
 /* The next section brings its own line. Filtered out posts don't count. */
 
-.post-list > :not(:has(~ :not([hidden]))) .post-row,
+.post-list > :last-child .post-row,
 .post-list > .post-row:last-child {
+    border-bottom: 0;
+}
+
+.post-list > :not(:has(~ :not([hidden]))) .post-row {
     border-bottom: 0;
 }
 
@@ -771,7 +760,11 @@ button#theme-toggle {
     padding-top: 0;
 }
 
-.archive-year .post-list > :not(:has(~ :not([hidden]))) .post-row,
+.archive-year .post-list > :not(:has(~ :not([hidden]))) .post-row {
+    padding-bottom: 0;
+}
+
+.archive-year .post-list > :last-child .post-row,
 .about-row .post-list > :last-child .post-row,
 .about-row .post-list > .post-row:last-child,
 .timeline-rows .timeline-item:last-child {
@@ -1435,7 +1428,7 @@ button#theme-toggle {
 
 .road,
 .canal,
-.siding {
+.sky {
     position: absolute;
     bottom: 0;
     left: 50%;
@@ -1449,7 +1442,6 @@ button#theme-toggle {
 .road,
 .canal,
 .train,
-.siding,
 .hero-skyline {
     opacity: 0.6;
     transition: opacity 0.5s ease;
@@ -1458,7 +1450,6 @@ button#theme-toggle {
 .road:hover,
 .canal:hover,
 .train:hover,
-.siding:hover,
 .hero-skyline:hover {
     opacity: 1;
 }
@@ -1477,7 +1468,7 @@ button#theme-toggle {
 
 .road canvas,
 .canal canvas,
-.siding canvas {
+.sky canvas {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -1621,11 +1612,6 @@ button#theme-toggle {
     fill: var(--theme);
 }
 
-.siding {
-    height: 230px;
-    color: color-mix(in srgb, var(--primary) 50%, var(--theme));
-}
-
 /* Blog: the cut */
 
 .has-canal {
@@ -1698,6 +1684,7 @@ button#theme-toggle {
     margin-left: -50vw;
     padding: 150px 0 14px;
     overflow: hidden;
+    overflow: clip; /* Or clicking a wagon can scroll it, and the wheels come off. */
     color: color-mix(in srgb, var(--primary) 50%, var(--theme));
     pointer-events: none;
 }
@@ -1773,7 +1760,8 @@ button#theme-toggle {
 .wagon.is-empty { --part: url(/images/pit/truck-empty.webp); --fill: url(/images/pit/truck-empty-fill.webp); }
 
 .train .wagon:hover,
-.train .wagon:focus-visible {
+.train .wagon:focus-visible,
+.train .wagon.is-picked {
     color: var(--accent);
 }
 
@@ -1795,20 +1783,38 @@ button#theme-toggle {
 }
 
 .wagon:hover span,
-.wagon:focus-visible span {
+.wagon:focus-visible span,
+.wagon.is-picked span {
     opacity: 1;
+}
+
+.wagon.is-picked span {
+    padding: 10px 16px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    font-size: 16px;
+    pointer-events: auto;
+}
+
+.wagon.is-picked span::after {
+    content: " \2193";
+    color: var(--accent);
+}
+
+.wagon.is-picked {
+    z-index: 2;
 }
 
 .project-grid li,
 .post-list li {
-    scroll-margin-top: 40px;
+    scroll-margin-top: 30vh;
 }
 
-.project-grid li:target .project-card {
+.project-grid li:is(:target, .is-found) .project-card {
     border-color: var(--accent);
 }
 
-.post-list li:target .post-row-title {
+.post-list li:is(:target, .is-found) .post-row-title {
     color: var(--accent);
 }
 
@@ -2041,24 +2047,59 @@ button#theme-toggle {
     color: var(--primary);
 }
 
-/* 404: a wagon runs away to the end of the line */
+/* 404: lost above the clouds */
 
-.has-siding {
+.has-sky {
     position: relative;
-    margin-bottom: 0;
-    padding-bottom: 290px;
+    min-height: 680px;
+    margin-bottom: -56px;
+    box-sizing: border-box;
 }
 
-.siding .wagon {
+.has-sky > :not(.sky) {
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
+}
+
+.sky {
+    top: -112px; /* All the way up, behind the menu. */
+    color: color-mix(in srgb, var(--primary) 60%, var(--theme));
+}
+
+.sky .is-far {
+    --span: 1500px;
+    --ink: color-mix(in srgb, var(--primary) 24%, var(--theme));
+    --part: url(/images/pit/clouds-far.webp);
+    --fill: url(/images/pit/clouds-far-fill.webp);
+
+    bottom: 118px;
+    height: 150px;
+}
+
+.sky .is-near {
+    --span: 1900px;
+    --part: url(/images/pit/clouds.webp);
+    --fill: url(/images/pit/clouds-fill.webp);
+
+    bottom: -14px;
+    height: 210px;
+}
+
+.balloon {
+    --span: 100%;
+    --ink: color-mix(in srgb, var(--primary) 66%, var(--theme));
+    --part: url(/images/pit/balloon.webp);
+    --fill: url(/images/pit/balloon-fill.webp);
+
     position: absolute;
-    bottom: 14px;
-    left: 0;
+    right: max(32px, calc(50vw - 520px));
+    bottom: 124px;
+    width: 340px;
+    aspect-ratio: 360 / 590;
+    transform: translateY(100%);
     cursor: pointer;
     will-change: transform;
-}
-
-.siding .wagon::before {
-    width: 108px;
 }
 
 @media (max-width: 900px) {
@@ -2122,8 +2163,24 @@ button#theme-toggle {
         width: 200px;
     }
 
-    .page-intro.has-siding {
-        padding-bottom: 240px;
+    .page-intro.has-sky {
+        min-height: 730px;
+    }
+
+    .sky .is-far {
+        bottom: 84px;
+    }
+
+    .sky .is-near {
+        --span: 1448px;
+
+        height: 160px;
+    }
+
+    .balloon {
+        right: max(24px, calc(50vw - 260px));
+        bottom: 88px;
+        width: 216px;
     }
 
     .has-headgear {
@@ -2285,6 +2342,29 @@ button#theme-toggle {
         padding-bottom: 20px;
     }
 
+    /* Moved with top, as a transform would trap the menu inside it. */
+
+    .site-header {
+        position: sticky;
+        top: 0;
+        border-bottom: 1px solid transparent;
+        transition: top 0.3s ease;
+    }
+
+    .site-header.is-floating {
+        border-color: var(--border);
+        background: var(--theme);
+    }
+
+    .site-header.is-away {
+        top: -90px;
+    }
+
+    .menu-open .site-header,
+    .site-header:focus-within:has(:focus-visible) {
+        top: 0;
+    }
+
     .site-nav-end {
         gap: 4px;
     }
@@ -2337,7 +2417,33 @@ button#theme-toggle {
         color: var(--primary);
     }
 
-    .menu-open {
+    #menu .menu-extra {
+        position: absolute;
+        right: var(--gap);
+        bottom: calc(28px + env(safe-area-inset-bottom));
+        left: var(--gap);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 24px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        font-size: 16px;
+        color: var(--secondary);
+    }
+
+    #menu .menu-extra a {
+        font-size: 16px;
+        letter-spacing: 0;
+        color: var(--primary);
+    }
+
+    #menu .menu-extra span {
+        width: 100%;
+    }
+
+    /* On the page rather than the body, or the header loses its place. */
+
+    :root:has(.menu-open) {
         overflow: hidden;
     }
 
@@ -2450,6 +2556,7 @@ button#theme-toggle {
         animation: none;
     }
 
+    .site-header,
     #menu,
     #menu li,
     #menu-toggle span {
