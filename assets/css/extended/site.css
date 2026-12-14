@@ -844,31 +844,6 @@ button#theme-toggle {
 
 /* About */
 
-.about-intro {
-    display: grid;
-    grid-template-columns: 8fr 4fr;
-    gap: 48px;
-    align-items: center;
-}
-
-.me {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    margin: 0;
-}
-
-.me img {
-    width: 100%;
-    max-width: 280px;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    object-position: center 65%;
-    border-radius: 24px;
-    transform: rotate(3deg);
-}
-
 .lead {
     max-width: 680px;
     margin: 0;
@@ -918,20 +893,36 @@ button#theme-toggle {
     color: var(--secondary);
 }
 
-.swift {
-    grid-template-columns: 3fr 3fr 6fr;
+.us {
+    grid-template-columns: 3fr 5fr 4fr;
     align-items: center;
 }
 
-.swift-photo {
-    width: 100%;
-    aspect-ratio: 1;
+.us-photos {
+    display: flex;
+    align-items: flex-end;
+}
+
+.us-photos img {
+    width: 54%;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
+    object-position: center 65%;
     border-radius: 24px;
     transform: rotate(-3deg);
 }
 
-.swift-caption {
+/* Swift gets in front, as ever. */
+
+.us-photos img + img {
+    width: 46%;
+    margin: 0 0 -28px -5%;
+    aspect-ratio: 1;
+    box-shadow: 0 0 0 6px var(--theme);
+    transform: rotate(4deg);
+}
+
+.us-caption {
     max-width: 460px;
     margin: 0;
     font-size: 28px;
@@ -2482,10 +2473,9 @@ button#theme-toggle {
         padding: 40px 0;
     }
 
-    .about-intro,
     .archive-year,
     .about-row,
-    .swift {
+    .us {
         grid-template-columns: 1fr;
         gap: 20px;
     }
@@ -2496,17 +2486,12 @@ button#theme-toggle {
         padding: 0;
     }
 
-    .swift-photo,
-    .me img {
-        max-width: 240px;
+    .us-photos {
+        max-width: 360px;
+        margin-bottom: 28px;
     }
 
-    .me {
-        align-items: flex-start;
-        padding-bottom: 40px;
-    }
-
-    .swift-caption {
+    .us-caption {
         font-size: 22px;
     }
 

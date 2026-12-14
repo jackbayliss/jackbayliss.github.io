@@ -10,11 +10,6 @@
     </h1>
   </div>
 
-  <figure class="me">
-    {{ partial "photo.html" (dict "src" "/images/me.jpg" "alt" "Jack" "shape" 1.333 "sizes" "280px") }}
-    <figcaption class="label">(This is what I look like mid PR....)</figcaption>
-  </figure>
-
   <div class="road" data-road>
     <i class="scenery is-hills is-far" data-speed="0.16"></i><i class="scenery is-lane" data-speed="0.45"></i>
     <canvas aria-hidden="true"></canvas>
@@ -58,10 +53,13 @@
   </ol>
 </section>
 
-<section class="section about-row swift">
-  <h2 class="label">Swift</h2>
-  {{ partial "photo.html" (dict "src" "/images/swift.jpg" "alt" "Swift the cat" "class" "swift-photo" "shape" 1 "sizes" "280px" "lazy" true) }}
-  <p class="swift-caption">This is Swift, my cat. <span class="muted">He doesn't care about programming or cars.</span></p>
+<section class="section about-row us">
+  <h2 class="label">Me and Swift</h2>
+  <div class="us-photos">
+    {{ partial "photo.html" (dict "src" "/images/me.jpg" "alt" "Jack" "shape" 1.333 "sizes" "280px" "lazy" true) }}
+    {{ partial "photo.html" (dict "src" "/images/swift.jpg" "alt" "Swift the cat" "shape" 1 "sizes" "240px" "lazy" true) }}
+  </div>
+  <p class="us-caption">This is me mid PR, and Swift, my cat. <span class="muted">He doesn't care about programming or cars.</span></p>
 </section>
 
 <section class="section about-row">
