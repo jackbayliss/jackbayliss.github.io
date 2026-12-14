@@ -1822,7 +1822,7 @@ button#theme-toggle {
     width: 340px;
     aspect-ratio: 1000 / 688;
     color: var(--primary);
-    opacity: 0.5;
+    opacity: 0.28;
 }
 
 .headgear::after {
@@ -1857,6 +1857,12 @@ button#theme-toggle {
     right: 0;
     bottom: 0;
     width: 340px;
+    opacity: 0.5; /* The jobs come first. */
+    transition: opacity 0.5s ease;
+}
+
+.pit:hover {
+    opacity: 1;
 }
 
 .pit::before {
@@ -1975,13 +1981,11 @@ button#theme-toggle {
     opacity: 1;
 }
 
-.people i,
-.tunnel .cart,
-.tunnel [data-leg] {
+.people i {
     animation: 1s ease-in-out infinite alternate paused;
 }
 
-.tunnel:is(.is-lit, :hover) :is(i, .cart, [data-leg]) {
+.tunnel:is(.is-lit, :hover) .people i {
     animation-play-state: running;
 }
 
@@ -1992,9 +1996,6 @@ button#theme-toggle {
 .people .is-gaffer { animation-name: natter; animation-duration: 0.85s; }
 .people .is-lad { transform-origin: 20% 100%; animation: heave 1.15s ease-in infinite paused; }
 .people .is-coal { animation: none; }
-.tunnel [data-leg] { animation-name: trot; animation-duration: 0.45s; }
-.tunnel .is-hind.is-far [data-leg], .tunnel .is-fore:not(.is-far) [data-leg] { animation-delay: -0.45s; }
-.tunnel .cart { animation-name: haul; animation-duration: 3.2s; }
 
 .tunnel,
 .cage,
@@ -2027,8 +2028,6 @@ button#theme-toggle {
 @keyframes whip { 0%, 100% { transform: rotate(12deg); } 55% { transform: rotate(22deg); } 70% { transform: rotate(-26deg); } 80% { transform: rotate(-8deg); } }
 @keyframes pick { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(-64deg); } 68% { transform: rotate(16deg); } 78% { transform: rotate(8deg); } }
 @keyframes heave { 0%, 100% { transform: none; } 50% { transform: rotate(-5deg); } 68% { transform: rotate(5deg); } }
-@keyframes trot { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
-@keyframes haul { from { transform: translateX(-56%); } to { transform: translateX(-44%); } }
 
 .cv-row .label {
     transition: color 0.4s ease;

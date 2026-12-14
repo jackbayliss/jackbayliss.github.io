@@ -1600,30 +1600,56 @@
             poked.addEventListener('animationend', function () { poked.classList.remove('is-poked'); });
         });
 
+        var stops = [];
+        var reading = 0;
+        var lowered = 24;
+        var winding = 0;
+
+        // As one lift goes down, the other comes up.
+        var wind = function () {
+            cages[0].style.setProperty('--depth', lowered.toFixed(1) + 'px');
+            cages[1].style.setProperty('--depth', (stops[stops.length - 1] + 24 - lowered).toFixed(1) + 'px');
+            wheels[0].style.setProperty('--turn', (lowered / 45).toFixed(3) + 'rad');
+            wheels[1].style.setProperty('--turn', (-lowered / 45).toFixed(3) + 'rad');
+        };
+
         onScroll(function () {
-            var box = pit.getBoundingClientRect();
-            var top = 24;
-            var bottom = box.height - 110;
-            var depth = Math.min(bottom, Math.max(top, window.innerHeight * 0.5 - box.top));
-
-            cages[0].style.setProperty('--depth', depth + 'px');
-            cages[1].style.setProperty('--depth', top + bottom - depth + 'px');
-            wheels[0].style.setProperty('--turn', depth / 45 + 'rad');
-            wheels[1].style.setProperty('--turn', -depth / 45 + 'rad');
-
+            var top = pit.getBoundingClientRect().top;
             var narrow = window.innerWidth <= 900;
+
+            reading = 0;
 
             jobs.forEach(function (job, i) {
                 var row = job.getBoundingClientRect();
-                var cage = box.top + depth + 28;
+                var level = (narrow ? row.bottom - tunnels[i].offsetHeight : row.top + row.height / 2 - 35) - top;
 
-                var current = cage >= row.top && cage < row.bottom;
+                tunnels[i].style.setProperty('--level', level.toFixed(0) + 'px');
+                stops[i] = level + tunnels[i].offsetHeight - cages[0].offsetHeight - 2;
 
-                job.classList.toggle('is-current', current);
-                tunnels[i].classList.toggle('is-lit', current);
-                tunnels[i].style.setProperty('--level', ((narrow ? row.bottom - tunnels[i].offsetHeight : row.top + row.height / 2 - 35) - box.top).toFixed(0) + 'px');
+                if (row.top < window.innerHeight * 0.5) reading = i;
             });
+
+            jobs.forEach(function (job, i) {
+                job.classList.toggle('is-current', i === reading);
+                tunnels[i].classList.toggle('is-lit', i === reading);
+            });
+
+            if (reducedMotion) {
+                lowered = stops[reading];
+                wind();
+            }
         });
+
+        if (!reducedMotion) {
+            animate(pit, function (delta) {
+                // It glides down to the job you're reading, and waits there.
+                winding += ((stops[reading] - lowered) * 16 - winding * 8) * delta;
+                winding = Math.max(-320, Math.min(320, winding));
+                lowered += winding * delta;
+
+                wind();
+            });
+        }
     }
 
     /*
