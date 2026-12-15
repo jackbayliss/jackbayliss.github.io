@@ -81,6 +81,34 @@ a:hover {
     text-underline-offset: 5px;
 }
 
+/* Links inside running text, so they read as links without relying on colour. */
+
+.hero-lead a,
+.page-intro-title a,
+.lead a,
+.cv-points a,
+.section-note a,
+.post-notes a,
+.post-content a,
+.not-found-links a {
+    color: var(--primary);
+    box-shadow: none;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    color: var(--primary);
+}
+
 .main {
     padding-top: 0;
 }
@@ -362,8 +390,6 @@ button#theme-toggle {
     transition: color 0.4s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-
-
 .footer-code .char.is-typed {
     visibility: visible;
 }
@@ -471,14 +497,6 @@ button#theme-toggle {
     font-size: 22px;
     line-height: 1.6;
     color: var(--secondary);
-}
-
-.hero-lead a {
-    color: var(--primary);
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 5px;
 }
 
 .hero-links {
@@ -706,9 +724,6 @@ button#theme-toggle {
 
 .page-intro-title a {
     color: inherit;
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
     text-underline-offset: 6px;
 }
 
@@ -784,9 +799,6 @@ button#theme-toggle {
 }
 
 .not-found-links a {
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
     text-underline-offset: 6px;
 }
 
@@ -1071,16 +1083,6 @@ button#theme-toggle {
     margin-top: 8px;
 }
 
-.post-notes a,
-.post-content a {
-    color: var(--primary);
-    box-shadow: none;
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 5px;
-}
-
 .post-pager {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1173,73 +1175,15 @@ button#theme-toggle {
     font-size: 0.84em;
 }
 
-.post-content .highlight:not(table) {
-    margin: 0 0 24px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--code-block-bg) !important;
-    overflow: hidden;
-}
+/* Code blocks without a language have no .highlight wrapper, so the pre gets the box itself.
+   :not(table) matches the theme's selector, which would otherwise win. */
 
-.post-content .highlight pre {
-    background: transparent !important;
-}
-
-.post-content pre code {
-    display: block;
-    padding: 20px;
-    border-radius: 0;
-    background: transparent !important;
-    font-size: 14px;
-    line-height: 1.7;
-    white-space: pre;
-    word-break: normal;
-    overflow-x: auto;
-}
-
-.post-content table {
-    margin: 0 0 24px;
-}
-
-.post-content ul,
-.post-content ol {
-    padding-inline-start: 24px;
-}
-
-.post-content li {
-    margin: 6px 0;
-}
-
-.post-content blockquote {
-    padding: 4px 0 4px 20px;
-    border-inline-start: 2px solid var(--accent);
-    color: var(--secondary);
-}
-
-.post-content img {
-    max-width: 100%;
-    border-radius: var(--radius);
-}
-
-.post-content code {
-    padding: 2px 6px;
-    border-radius: 6px;
-    background: var(--code-bg);
-    font-size: 0.84em;
-}
-
-.post-content pre code {
-    padding: 0;
-    background: none;
-}
-
-/* Code blocks without a language have no .highlight wrapper, so the pre gets the box itself. */
-.post-content .highlight,
+.post-content .highlight:not(table),
 .post-content pre {
     margin: 0 0 24px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--code-block-bg);
+    background: var(--code-block-bg) !important;
     overflow: hidden;
 }
 
@@ -1252,6 +1196,19 @@ button#theme-toggle {
 .post-content .highlight pre {
     margin: 0;
     border: 0;
+    background: transparent !important;
+    overflow-x: auto;
+}
+
+.post-content pre code {
+    display: block;
+    padding: 0;
+    border-radius: 0;
+    background: transparent !important;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre;
+    word-break: normal;
     overflow-x: auto;
 }
 
@@ -1367,14 +1324,6 @@ button#theme-toggle {
     color: var(--primary);
 }
 
-.section-note a {
-    color: var(--primary);
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-}
-
 .section > .section-note:last-child {
     margin-bottom: 0;
 }
@@ -1407,8 +1356,6 @@ button#theme-toggle {
     font-size: 13px;
     color: var(--secondary);
 }
-
-/* Small screens */
 
 /* About: the old way round Rowley, and the Majesta */
 
@@ -1597,7 +1544,6 @@ button#theme-toggle {
 .majesta svg {
     overflow: visible;
 }
-
 
 .majesta-fill {
     fill: var(--theme);
@@ -2092,6 +2038,8 @@ button#theme-toggle {
     will-change: transform;
 }
 
+/* Small screens */
+
 @media (max-width: 900px) {
     .hero-skyline canvas {
         width: 100%;
@@ -2520,6 +2468,8 @@ button#theme-toggle {
 
     .post-pager-newer {
         grid-column: auto;
+        align-items: flex-start;
+        text-align: start;
     }
 
     .site-footer {

@@ -4,7 +4,6 @@
 {{- $archived := where .Params.projects "status" "archived" }}
 
 <header class="page-intro has-train">
-  <span class="label">{{ .Title }}</span>
   <h1 class="page-intro-title">{{ .Params.intro | safeHTML }}</h1>
 
   <nav class="train" aria-label="Projects" data-train>
