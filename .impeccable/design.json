@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T22:37:32Z",
+  "title": "Design System: Jack Bayliss",
+  "extensions": {
+    "colorMeta": {
+      "forge-coral": {
+        "role": "primary",
+        "displayName": "Forge Coral",
+        "canonical": "#ff6a5c",
+        "tonalRamp": [
+          "#3a0f0b",
+          "#661a14",
+          "#8f241c",
+          "#b3261e",
+          "#e0473a",
+          "#ff6a5c",
+          "#ffa79e",
+          "#ffe3e0"
+        ]
+      },
+      "forge-coral-deep": {
+        "role": "primary",
+        "displayName": "Forge Coral Deep",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#3a0f0b",
+          "#661a14",
+          "#8f241c",
+          "#b3261e",
+          "#e0473a",
+          "#ff6a5c",
+          "#ffa79e",
+          "#ffe3e0"
+        ]
+      },
+      "soot": {
+        "role": "neutral",
+        "displayName": "Soot",
+        "canonical": "#131313",
+        "tonalRamp": [
+          "#131313",
+          "#1b1b1b",
+          "#2b2b2b",
+          "#5e5e5e",
+          "#999999",
+          "#dedede",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "soot-raised": {
+        "role": "neutral",
+        "displayName": "Soot Raised",
+        "canonical": "#1b1b1b",
+        "tonalRamp": [
+          "#131313",
+          "#1b1b1b",
+          "#2b2b2b",
+          "#5e5e5e",
+          "#999999",
+          "#dedede",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "seam": {
+        "role": "neutral",
+        "displayName": "Seam",
+        "canonical": "#2b2b2b",
+        "tonalRamp": [
+          "#131313",
+          "#1b1b1b",
+          "#2b2b2b",
+          "#5e5e5e",
+          "#999999",
+          "#dedede",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Chalk",
+        "canonical": "#ececec",
+        "tonalRamp": [
+          "#131313",
+          "#1b1b1b",
+          "#2b2b2b",
+          "#5e5e5e",
+          "#999999",
+          "#dedede",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "ash": {
+        "role": "neutral",
+        "displayName": "Ash",
+        "canonical": "#999999",
+        "tonalRamp": [
+          "#131313",
+          "#1b1b1b",
+          "#2b2b2b",
+          "#5e5e5e",
+          "#999999",
+          "#dedede",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#fafafa",
+        "tonalRamp": [
+          "#131313",
+          "#1b1b1b",
+          "#2b2b2b",
+          "#5e5e5e",
+          "#999999",
+          "#dedede",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "Paper Raised",
+        "canonical": "#efefef",
+        "tonalRamp": [
+          "#131313",
+          "#1b1b1b",
+          "#2b2b2b",
+          "#5e5e5e",
+          "#999999",
+          "#dedede",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "paper-rule": {
+        "role": "neutral",
+        "displayName": "Paper Rule",
+        "canonical": "#dedede",
+        "tonalRamp": [
+          "#131313",
+          "#1b1b1b",
+          "#2b2b2b",
+          "#5e5e5e",
+          "#999999",
+          "#dedede",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#161616",
+        "tonalRamp": [
+          "#131313",
+          "#1b1b1b",
+          "#2b2b2b",
+          "#5e5e5e",
+          "#999999",
+          "#dedede",
+          "#ececec",
+          "#fafafa"
+        ]
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Pencil",
+        "canonical": "#5e5e5e",
+        "tonalRamp": [
+          "#131313",
+          "#1b1b1b",
+          "#2b2b2b",
+          "#5e5e5e",
+          "#999999",
+          "#dedede",
+          "#ececec",
+          "#fafafa"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The home page greeting only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Post titles."
+      },
+      "intro": {
+        "displayName": "Intro",
+        "purpose": "Two-tone page intros."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Section text on About, CV and Portfolio."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Post-row and project titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Post content."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Section names, dates and meta."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code blocks, inline code and the footer file."
+      }
+    },
+    "shadows": [
+      {
+        "name": "photo-cutout",
+        "value": "0 0 0 6px var(--theme)",
+        "purpose": "Rings the cat photo on About so it cuts out of the photo it overlaps. Not elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-soft",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Page and letter entrances, scene reveals."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Hero letters lifting toward the pointer, then springing back."
+      },
+      {
+        "name": "duration-quick",
+        "value": "0.15s",
+        "purpose": "Link, chip and card colour changes."
+      },
+      {
+        "name": "duration-scene",
+        "value": "0.5s",
+        "purpose": "Scenes fading from half strength to full on hover."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Topic filter on the blog; pressable pill.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-active\">All · 16</button><button class=\"ds-chip\">Queue · 5</button><button class=\"ds-chip\">Pennant · 1 ×</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px;flex-wrap:wrap;font-family:Geist,system-ui,sans-serif}.ds-chip{padding:8px 14px;border:1px solid #2b2b2b;border-radius:999px;background:transparent;color:#999;font:inherit;font-size:13px;cursor:pointer;transition:color .15s ease,border-color .15s ease}.ds-chip:hover{border-color:#999;color:#ececec}.ds-chip:focus-visible{outline:2px solid #ff6a5c;outline-offset:3px}.ds-chip:active{border-color:#ececec}.ds-chip-active{background:#ececec;border-color:#ececec;color:#131313}"
+    },
+    {
+      "name": "Post Row",
+      "kind": "custom",
+      "refersTo": "post-row",
+      "description": "The main list of posts: title, excerpt, date.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span><span class=\"ds-row-title\">Feature Flags in Laravel, and Why They're So Good</span><span class=\"ds-row-excerpt\">What feature flags are, and why they make releasing safer.</span></span><span class=\"ds-row-date\">29 Nov</span></a>",
+      "css": ".ds-row{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:18px 0;border-bottom:1px solid #2b2b2b;color:#ececec;text-decoration:none;font-family:Geist,system-ui,sans-serif}.ds-row-title{display:block;font-size:20px;font-weight:500;line-height:1.3;letter-spacing:-.01em;transition:color .15s ease}.ds-row-excerpt{display:block;margin-top:4px;font-size:16px;line-height:1.5;color:#999}.ds-row-date{font-size:15px;color:#999;white-space:nowrap;font-variant-numeric:tabular-nums}.ds-row:hover .ds-row-title{color:#999}.ds-row:focus-visible{outline:2px solid #ff6a5c;outline-offset:3px}.ds-row:active .ds-row-title{color:#ececec}"
+    },
+    {
+      "name": "Project Card",
+      "kind": "card",
+      "refersTo": "project-card",
+      "description": "A live portfolio project: name, description, stack and domain.",
+      "html": "<a class=\"ds-card\" href=\"#\"><span class=\"ds-card-name\">StriCard</span><span class=\"ds-card-desc\">Take payments from customers in the browser or on your phone.</span><span class=\"ds-card-meta\"><span>React Native, Laravel</span><span>stricard.com</span></span></a>",
+      "css": ".ds-card{display:flex;flex-direction:column;gap:10px;max-width:340px;padding:24px;border:1px solid #2b2b2b;border-radius:16px;color:#ececec;text-decoration:none;font-family:Geist,system-ui,sans-serif;transition:border-color .15s ease}.ds-card:hover{border-color:#ff6a5c}.ds-card:focus-visible{outline:2px solid #ff6a5c;outline-offset:3px}.ds-card:active{border-color:#b3261e}.ds-card-name{font-size:19px;font-weight:500;line-height:1.3}.ds-card-desc{font-size:16px;line-height:1.55;color:#999}.ds-card-meta{display:flex;justify-content:space-between;gap:16px;margin-top:6px;font-size:14px;color:#999}"
+    },
+    {
+      "name": "Prose Link",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Links in intros, leads and posts: chalk text, coral underline.",
+      "html": "<p class=\"ds-prose\">A software engineer from the <a href=\"#\">Black Country</a>, England.</p>",
+      "css": ".ds-prose{font-family:Geist,system-ui,sans-serif;font-size:22px;line-height:1.6;color:#999}.ds-prose a{color:#ececec;text-decoration:underline;text-decoration-color:#ff6a5c;text-decoration-thickness:2px;text-underline-offset:5px}.ds-prose a:hover{text-decoration-thickness:3px}.ds-prose a:focus-visible{outline:2px solid #ff6a5c;outline-offset:3px}.ds-prose a:active{color:#999}"
+    },
+    {
+      "name": "Code Block",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "Highlighted code with a pill copy button; dark in both themes.",
+      "html": "<div class=\"ds-code\"><button class=\"ds-copy\">copy</button><pre><code>if (config('features.new_button')) {\n    // Show the shiny new button...\n}</code></pre></div>",
+      "css": ".ds-code{position:relative;border:1px solid #2b2b2b;border-radius:16px;background:#1b1b1b;overflow:hidden}.ds-code pre{margin:0;padding:20px;font-family:'Geist Mono',ui-monospace,monospace;font-size:15px;line-height:1.6;color:#ececec}.ds-copy{position:absolute;top:12px;right:12px;padding:2px 10px;border:1px solid #2b2b2b;border-radius:999px;background:#1b1b1b;color:#999;font-family:Geist,system-ui,sans-serif;font-size:13px;cursor:pointer}.ds-copy:hover,.ds-copy:focus-visible{color:#ececec}.ds-copy:focus-visible{outline:2px solid #ff6a5c;outline-offset:3px}.ds-copy:active{border-color:#999}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Logo, page links, local clock, theme toggle.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-logo\" href=\"#\">Jack Bayliss</a><span class=\"ds-links\"><a href=\"#\" class=\"ds-current\">Blog</a><a href=\"#\">About</a><a href=\"#\">Portfolio</a><a href=\"#\">CV</a><span class=\"ds-clock\">It's 21:30 for me</span></span></nav>",
+      "css": ".ds-nav{display:flex;justify-content:space-between;align-items:center;padding:36px 24px;background:#131313;font-family:Geist,system-ui,sans-serif}.ds-logo{font-size:20px;font-weight:600;letter-spacing:-.01em;color:#ececec;text-decoration:none}.ds-links{display:flex;align-items:center;gap:36px}.ds-links a{font-size:18px;font-weight:500;color:#999;text-decoration:none}.ds-links a:hover{color:#ececec;text-decoration:underline;text-decoration-thickness:1px}.ds-links a:focus-visible,.ds-logo:focus-visible{outline:2px solid #ff6a5c;outline-offset:3px}.ds-links a:active{color:#ececec}.ds-links .ds-current{color:#ececec}.ds-clock{font-size:15px;color:#999}"
+    },
+    {
+      "name": "Two-Tone Intro",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Page intro: bold clause in chalk, aside muted.",
+      "html": "<h1 class=\"ds-intro\">Stuff I've built. <span>Some still live, some in the archive, and some I can't name.</span></h1>",
+      "css": ".ds-intro{max-width:880px;margin:0;font-family:Geist,system-ui,sans-serif;font-size:44px;font-weight:500;line-height:1.2;letter-spacing:-.035em;color:#ececec;text-wrap:balance}.ds-intro span{color:#999}"
+    },
+    {
+      "name": "Skip Link",
+      "kind": "custom",
+      "refersTo": "skip-link",
+      "description": "Hidden until tabbed to; jumps to the main content.",
+      "html": "<a class=\"ds-skip\" href=\"#\">Skip to content</a>",
+      "css": ".ds-skip{display:inline-block;padding:10px 16px;border-radius:999px;background:#ececec;color:#131313;font-family:Geist,system-ui,sans-serif;font-weight:500;text-decoration:none}.ds-skip:hover{background:#fafafa}.ds-skip:focus-visible{outline:2px solid #ff6a5c;outline-offset:3px}.ds-skip:active{background:#999}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Black Country Sketchbook",
+    "overview": "The site reads like a working notebook kept by someone from Rowley Regis: plain, careful writing in one clean typeface, with grey pencil-and-etching drawings of home in the margins. A chimney skyline, a canal bridge, a Majesta overtaking a horse and cart, a coal train, a pit with its headgear. The drawings say where Jack's from without a word of copy. They never take the headline, and they never stand between a reader and a post.\n\nEverything else stays out of the way. Dark by default, near-monochrome, one warm red used sparingly, generous space, and type set large enough to read without leaning in. The personality is in the voice of the writing and the drawings, not in decoration. Where the site moves, it moves like a sketch coming to life: letters lifting, wheels turning, a caret typing out a file once and then resting.",
+    "keyCharacteristics": [
+      "Dark first (light theme fully supported), near-monochrome, one accent.",
+      "Geist for everything readable; Geist Mono only for real code.",
+      "Engraved grey scenes, one per page, at half strength until hovered.",
+      "Flat surfaces separated by 1px lines and slightly lighter fills.",
+      "Labels sit to the left of their content; full-width content puts its label on top."
+    ],
+    "rules": [
+      {
+        "name": "The One Spark Rule",
+        "body": "Forge Coral marks interaction (links, focus, hover) and nothing else. No coral fills, coral headings, coral icons or coral badges.",
+        "section": "colors"
+      },
+      {
+        "name": "The Constant Code Rule",
+        "body": "Code blocks are Soot Raised in both themes, so anything sitting on them (copy button, syntax colours) uses fixed dark-surface values, never the theme's secondary tokens.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Tone Intro Rule",
+        "body": "Every page intro is one sentence in two tones: what it is, in Chalk, then the aside, muted. No slashes, always a full stop.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plain Label Rule",
+        "body": "Labels are quiet words in Ash. No small-caps eyebrows, no monospace tags, no numbering.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "**Do** keep Forge Coral to underlines, focus rings and card-hover borders.",
+      "**Do** write page intros two-tone, bold clause then muted aside, ending in a full stop.",
+      "**Do** put section labels on the left at 3fr / 9fr, and on top only for full-width content.",
+      "**Do** keep one engraved scene per page at 0.5 to 0.6 opacity, still under reduced motion.",
+      "**Do** use pills only for things you can press, and plain text for everything else.",
+      "**Do** give code-block UI fixed dark-surface colours (Ash #999 text, Seam #2b2b2b border) in both themes.",
+      "**Do** keep keyboard focus visible with the 2px Forge Coral outline."
+    ],
+    "donts": [
+      "**Don't** use monospace for labels, nav or meta; Geist Mono is for code only.",
+      "**Don't** add eyebrow labels, status dots, 01/02 numbering, arrow icons or live counts.",
+      "**Don't** fill buttons, headings or badges with Forge Coral.",
+      "**Don't** let a scene take text width away from content on phones; hide or shrink the scene instead.",
+      "**Don't** make a toy (wagon, car, balloon) a tab stop or the only way to reach something.",
+      "**Don't** loop an animation forever; it should finish and rest."
+    ]
+  }
+}
