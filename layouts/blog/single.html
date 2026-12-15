@@ -1,21 +1,6 @@
 {{- define "main" }}
 
 <article class="post">
-  <aside class="post-aside">
-    <a href="{{ "blog/" | absURL }}" class="label">All posts</a>
-    <span class="post-meta-list">
-      <time class="label" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
-      <span class="label">{{ .ReadingTime }} min read</span>
-    </span>
-
-    {{- if and (.Param "ShowToc") (gt (len .Fragments.Identifiers) 0) }}
-    <div class="post-toc" data-toc>
-      <span class="label">On this page</span>
-      {{ .TableOfContents }}
-    </div>
-    {{- end }}
-  </aside>
-
   <div class="post-body">
     <h1 class="post-title">{{ .Title }}</h1>
 
@@ -43,6 +28,7 @@
 
     <footer class="post-notes">
       <p>Enjoyed the post but have a burning question? <a href="https://x.com/jackbayliss1996" target="_blank" rel="noopener">Message me on X</a>.</p>
+      <p class="muted">New posts go out on <a href="{{ "blog/index.xml" | absURL }}">RSS</a> and <a href="https://x.com/jackbayliss1996" target="_blank" rel="noopener">X</a>.</p>
       <p class="muted">Found a bug or typo? <a href="https://github.com/jackbayliss/jackbayliss.github.io/blob/main/content/{{ replace .File.Path "\\" "/" }}?plain=1" target="_blank" rel="noopener">Submit a PR on GitHub</a>.</p>
     </footer>
 
@@ -64,6 +50,21 @@
     </section>
     {{- end }}
   </div>
+
+  <aside class="post-aside">
+    <a href="{{ "blog/" | absURL }}" class="label">All posts</a>
+    <span class="post-meta-list">
+      <time class="label" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time>
+      <span class="label">{{ .ReadingTime }} min read</span>
+    </span>
+
+    {{- if and (.Param "ShowToc") (gt (len .Fragments.Identifiers) 0) }}
+    <div class="post-toc" data-toc>
+      <span class="label">On this page</span>
+      {{ .TableOfContents }}
+    </div>
+    {{- end }}
+  </aside>
 </article>
 
 {{- end }}

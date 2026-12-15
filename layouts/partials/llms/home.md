@@ -19,7 +19,7 @@ All posts, newest first. The [blog index]({{ ($blog.OutputFormats.Get "markdown"
 ## Elsewhere
 
 - [GitHub](https://github.com/jackbayliss)
-- [X / Twitter](https://x.com/jackbayliss1996)
+- [X](https://x.com/jackbayliss1996)
 - Email: jack@jackbayliss.com
 
 ## Optional

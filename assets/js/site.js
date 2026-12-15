@@ -111,8 +111,16 @@
         setInterval(tick, 1000 * 30);
     }
 
+    // Say so when a link opens a new tab, for anyone who can't see it happen.
+    document.querySelectorAll('a[target="_blank"]').forEach(function (link) {
+        var cue = document.createElement('span');
+        cue.className = 'sr-only';
+        cue.textContent = ' (opens in a new tab)';
+        link.appendChild(cue);
+    });
+
     /*
-     * The footer is a little code editor that never stops typing.
+     * The footer is a little code editor that types itself out once you get to it.
      */
     var editor = document.querySelector('[data-editor]');
 
@@ -284,16 +292,12 @@
                 length += 1;
                 reveal(length);
 
+                // Types the file out once, then rests, and the caret stops blinking soon after.
                 if (length < chars.length) {
                     return setTimeout(type, chars[length - 1].newline ? 220 : 25 + Math.random() * 55);
                 }
 
-                setTimeout(function () {
-                    length = head;
-                    reset();
-                    reveal(head);
-                    setTimeout(type, 800);
-                }, 5000);
+                setTimeout(function () { caret.classList.add('is-resting'); }, 4000);
             };
 
             reset();
@@ -422,9 +426,11 @@
             var topic = button.dataset.topic;
             var total = 0;
 
+            // The less common topics only show while they're the one picked.
             topics.querySelectorAll('[data-topic]').forEach(function (chip) {
                 chip.classList.toggle('is-active', chip === button);
                 chip.setAttribute('aria-pressed', chip === button);
+                if (chip.hasAttribute('data-extra')) chip.hidden = chip !== button;
             });
 
             document.querySelectorAll('.archive-year').forEach(function (year) {
@@ -450,12 +456,17 @@
             history.replaceState(null, '', url);
         };
 
+        var all = topics.querySelector('[data-topic=""]');
+
         topics.addEventListener('click', function (e) {
             var button = e.target.closest('[data-topic]');
-            if (button) filter(button);
+            if (!button) return;
+
+            // Pressing a picked one-off topic again (it has a ×) takes it away.
+            filter(button.hasAttribute('data-extra') && button.classList.contains('is-active') ? all : button);
         });
 
-        var asked = new URLSearchParams(window.location.search).get('topic');
+        var asked = (new URLSearchParams(window.location.search).get('topic') || '').toLowerCase();
         var chip = asked && topics.querySelector('[data-topic="' + CSS.escape(asked) + '"]');
 
         if (chip) filter(chip);
@@ -1342,16 +1353,6 @@
             document.querySelectorAll('.is-found').forEach(function (project) { project.classList.remove('is-found'); });
             document.getElementById(decodeURIComponent(wagon.hash.slice(1))).classList.add('is-found');
         }, true);
-
-        // Tabbing to a wagon that's off the screen brings it round.
-        train.addEventListener('focusin', function (e) {
-            train.scrollLeft = 0;
-            if (trainFits()) return;
-
-            var box = e.target.getBoundingClientRect();
-
-            if (box.left < 0 || box.right > window.innerWidth) travelled += window.innerWidth / 2 - box.left;
-        });
 
         // A train that's too long for the screen has to go through it, or you'd never see the back.
         var trainFits = function () { return train.offsetWidth > engine.offsetWidth + slack.length * slack[0].wagon.offsetWidth + 60; };

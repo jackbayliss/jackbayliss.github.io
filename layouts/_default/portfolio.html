@@ -45,11 +45,10 @@
         <a href="{{ .url }}" class="project-card" target="_blank" rel="noopener">
           <span class="project-name">{{ .name }}</span>
           <span class="project-description">{{ .description }}</span>
-          {{- with .stack }}
-          <span class="project-stack">
-            {{- range . }}<span>{{ . }}</span>{{ end -}}
+          <span class="project-meta">
+            <span class="project-stack">{{ with .stack }}{{ delimit . ", " }}{{ end }}</span>
+            <span class="project-domain">{{ strings.TrimPrefix "www." (urls.Parse .url).Host }}</span>
           </span>
-          {{- end }}
         </a>
       </li>
       {{- end }}

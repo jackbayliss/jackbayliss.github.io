@@ -1,5 +1,5 @@
 ---
-title: ".gitattributes are important, but often forgotten!"
+title: ".gitattributes Are Important, but Often Forgotten!"
 showToc: false
 date: "2026-08-11"
 tags: ['PHP', 'Git', 'Composer']

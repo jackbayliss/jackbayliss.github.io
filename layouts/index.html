@@ -10,8 +10,8 @@
   </p>
   <ul class="hero-links">
     <li><a href="https://github.com/jackbayliss" target="_blank" rel="noopener">GitHub</a></li>
-    <li><a href="https://x.com/jackbayliss1996" target="_blank" rel="noopener">X / Twitter</a></li>
-    <li><a href="mailto:jack@jackbayliss.com">Send a message</a></li>
+    <li><a href="https://x.com/jackbayliss1996" target="_blank" rel="noopener">X</a></li>
+    <li><a href="mailto:jack@jackbayliss.com">Email</a></li>
   </ul>
   <div class="hero-skyline" aria-hidden="true" data-works>
     <canvas></canvas>
@@ -43,6 +43,8 @@
       </li>
       {{- end }}
     </ul>
+
+    <a href="{{ "blog/" | absURL }}" class="home-posts-more">All {{ len (where site.RegularPages "Section" "blog") }} posts</a>
   </div>
 </section>
 {{- end }}

@@ -1,5 +1,5 @@
 ---
-title: "The importance of reading the Laravel framework releases"
+title: "The Importance of Reading the Laravel Framework Releases"
 showToc: true
 date: 2026-10-11
 tags: ['PHP', 'Laravel', 'Releases', 'Career']

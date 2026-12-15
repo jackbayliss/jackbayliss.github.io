@@ -4,7 +4,7 @@ seoTitle: "Jack Bayliss Portfolio, Laravel Projects"
 cardTitle: "Stuff I've built"
 description: "Projects Jack Bayliss has built over the years, from Laravel apps and online shops to mobile apps used in NHS hospitals."
 showToc: false
-intro: 'Stuff I''ve built / contributed to over the years'
+intro: 'Stuff I''ve built. <span class="muted">Some still live, some in the archive, and some I can''t name.</span>'
 layout: portfolio
 currently: 'Working on systems for <strong>a big UK supermarket</strong>.'
 confidential: 'I can''t name the clients for these, but I''m happy to talk about them.'

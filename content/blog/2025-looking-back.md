@@ -1,5 +1,5 @@
 ---
-title: "2025, looking back"
+title: "2025, Looking Back"
 showToc: true
 date: 2025-12-30
 tags: ['Personal', 'Open Source', 'Laravel']
