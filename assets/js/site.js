@@ -2,6 +2,32 @@
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var finePointer = window.matchMedia('(pointer: fine)').matches;
 
+    /*
+     * Sizes and colours only change when the window's resized, the theme's switched or the page
+     * finishes loading. Scenes ask for them every frame, so they're read once and kept until then,
+     * rather than making the browser work out the page's styles again in the middle of a frame.
+     */
+    var era = 0;
+    var unsettle = function () { era += 1; };
+
+    window.addEventListener('resize', unsettle);
+    window.addEventListener('load', unsettle);
+    new MutationObserver(unsettle).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    var settled = function (read) {
+        var value;
+        var seen = -1;
+
+        return function () {
+            if (seen !== era) {
+                value = read();
+                seen = era;
+            }
+
+            return value;
+        };
+    };
+
     window.addEventListener('pageswap', function (e) {
         // Firefox logs an error when the page you're leaving is hidden mid-fade. The fade still plays.
         if (e.viewTransition) e.viewTransition.ready.catch(function () {});
@@ -536,6 +562,7 @@
         var context = canvas.getContext('2d');
         var ratio = Math.min(2, window.devicePixelRatio || 1);
         var board = { context: context };
+        var ink = settled(function () { return getComputedStyle(canvas).color; });
 
         var fit = function () {
             board.width = canvas.offsetWidth;
@@ -547,7 +574,7 @@
         board.clear = function () {
             context.setTransform(ratio, 0, 0, ratio, 0, 0);
             context.clearRect(0, 0, board.width, board.height);
-            context.fillStyle = context.strokeStyle = getComputedStyle(canvas).color;
+            context.fillStyle = context.strokeStyle = ink();
         };
 
         fit();
@@ -673,14 +700,12 @@
      */
     function landscape(scene) {
         var strips = [].map.call(scene.querySelectorAll('[data-speed]'), function (strip) {
-            return { element: strip, speed: Number(strip.dataset.speed) };
+            return { element: strip, speed: Number(strip.dataset.speed), span: settled(function () { return strip.offsetWidth - scene.offsetWidth; }) };
         });
 
         return function (journey) {
             strips.forEach(function (strip) {
-                var span = strip.element.offsetWidth - scene.offsetWidth;
-
-                strip.element.style.transform = 'translateX(' + (-(journey * strip.speed) % span).toFixed(1) + 'px)';
+                strip.element.style.transform = 'translateX(' + (-(journey * strip.speed) % strip.span()).toFixed(1) + 'px)';
             });
         };
     }
@@ -884,9 +909,11 @@
             waft = { x: e.clientX - box.left, y: e.clientY - box.top, vx: -50, vy: -30 };
         }, { passive: true });
 
+        var worksSize = settled(function () { return { width: works.offsetWidth, height: works.offsetHeight }; });
+
         animate(works, function (delta, now, draw) {
-            var width = works.offsetWidth;
-            var height = works.offsetHeight;
+            var width = worksSize().width;
+            var height = worksSize().height;
             var scale = Math.min(1, width / 560);
             var breeze = (1 + Math.sin(now * 0.4) * 0.35) * scale;
 
@@ -954,10 +981,11 @@
         var stride = 0;
         var bolting = 99;
         var car = { x: null, speed: pace, rolled: 0, lean: 0, braking: false, overtaking: false, out: 0 };
+        var size = settled(function () { return { road: road.offsetWidth, cart: cartElement.offsetWidth, car: carElement.offsetWidth }; });
 
         // The cart stays put and the world goes by, with room behind it for the car.
         var cartAt = function () {
-            return Math.min(road.offsetWidth - cartElement.offsetWidth - 8, road.offsetWidth / 2 + carElement.offsetWidth * 0.42);
+            return Math.min(size().road - size().cart - 8, size().road / 2 + size().car * 0.42);
         };
 
         carElement.addEventListener('click', function () {
@@ -984,7 +1012,7 @@
         };
 
         animate(road, function (delta, now, draw) {
-            var length = carElement.offsetWidth;
+            var length = size().car;
             var cartX = cartAt();
             var before = car.speed;
 
@@ -1010,7 +1038,7 @@
                 }
 
                 // Round the block, and stuck again.
-                if (car.x > road.offsetWidth + 900) {
+                if (car.x > size().road + 900) {
                     car.overtaking = false;
                     car.speed = 320;
                     car.x = -length - 260;
@@ -1035,7 +1063,7 @@
 
             // A longer stride when it's in a hurry, so its feet never slide.
             var reach = 14 + (pace - walk) / 160 * 12;
-            stride += pace * delta / (cartElement.offsetWidth * 0.4 * Math.tan(reach * Math.PI / 180) / 0.62);
+            stride += pace * delta / (size().cart * 0.4 * Math.tan(reach * Math.PI / 180) / 0.62);
 
             tyreSmoke.step(delta);
             lumps.step(delta, pace);
@@ -1045,7 +1073,7 @@
 
             cartElement.style.transform = 'translate(' + cartX.toFixed(1) + 'px, ' + (Math.abs(Math.sin(stride * Math.PI * 2)) * -1.1).toFixed(2) + 'px) rotate(' + rear.toFixed(2) + 'deg)';
             cartElement.style.setProperty('--nod', (Math.sin(stride * Math.PI * 4) * 1.6 + rear * 0.5).toFixed(2) + 'deg');
-            cartWheel.setAttribute('transform', 'rotate(' + (journey / cartElement.offsetWidth * 270 % 360).toFixed(1) + ')');
+            cartWheel.setAttribute('transform', 'rotate(' + (journey / size().cart * 270 % 360).toFixed(1) + ')');
 
             legs.forEach(function (leg) {
                 var phase = (stride + 1 - leg.offset) % 1;
@@ -1091,7 +1119,10 @@
         var boatElement = canal.querySelector('.boat');
         var boat = { x: Math.max(24, (canal.offsetWidth - 1088) / 2) + Math.min(160, canal.offsetWidth * 0.06), due: 0 };
         var ripples = [];
-        var depth = function () { return Math.round(boatElement.offsetWidth * 0.139); };
+        var boatLength = settled(function () { return boatElement.offsetWidth; });
+        var boatInk = settled(function () { return getComputedStyle(boatElement).color; });
+        var pageColour = settled(function () { return getComputedStyle(document.body).backgroundColor; });
+        var depth = function () { return Math.round(boatLength() * 0.139); };
 
         // Bulrushes on the near side, where the bank would be.
         var rushes = [[0.035, 9], [0.9, 6]].reduce(function (all, clump) {
@@ -1143,7 +1174,7 @@
 
         animate(canal, function (delta, now, draw) {
             var surface = cut.height - depth();
-            var length = boatElement.offsetWidth;
+            var length = boatLength();
             var keel = cut.height - length * 0.065;
 
             boat.x += 22 * delta;
@@ -1189,7 +1220,7 @@
             var lean = tilt * Math.PI / 180;
 
             // The boat turns about its middle, so the boatman's shoulder has to go with it.
-            cut.context.strokeStyle = cut.context.fillStyle = getComputedStyle(boatElement).color;
+            cut.context.strokeStyle = cut.context.fillStyle = boatInk();
             waveArm(cut.context, boat.x + length * 0.079 + lean * length * 0.02, keel - length * 0.0983 + bob - lean * length * 0.42, length * 0.0165, Math.max(0, waving) || 99);
 
             fishes.forEach(function (fish) {
@@ -1210,7 +1241,7 @@
 
                 // Outlined in the page colour so it stands out against the boat.
                 cut.context.lineWidth = 3;
-                cut.context.strokeStyle = getComputedStyle(document.body).backgroundColor;
+                cut.context.strokeStyle = pageColour();
                 cut.context.stroke();
                 cut.context.fill();
                 cut.context.beginPath();
@@ -1355,14 +1386,17 @@
         }, true);
 
         // A train that's too long for the screen has to go through it, or you'd never see the back.
-        var trainFits = function () { return train.offsetWidth > engine.offsetWidth + slack.length * slack[0].wagon.offsetWidth + 60; };
+        var trainFits = settled(function () { return train.offsetWidth > engine.offsetWidth + slack.length * slack[0].wagon.offsetWidth + 60; });
+        var trainSize = settled(function () {
+            return { train: train.offsetWidth, nose: trainSet.offsetLeft + trainSet.offsetWidth, back: trainSet.lastElementChild.offsetLeft + trainSet.offsetLeft };
+        });
 
         animate(train, function (delta) {
             if (reducedMotion) return;
 
             var busy = train.querySelector('.wagon:hover, .wagon:focus-visible, .wagon.is-picked');
-            var nose = trainSet.offsetLeft + trainSet.offsetWidth;
-            var length = nose - trainSet.lastElementChild.offsetLeft - trainSet.offsetLeft;
+            var nose = trainSize().nose;
+            var length = nose - trainSize().back;
 
             var hurrying = whistled > 0.4 && whistled < 2.6;
             var pull = ((busy ? 0 : hurrying ? 150 : cruise) - trainSpeed) * (busy ? 5 : 1.4);
@@ -1387,7 +1421,7 @@
                 coupling.wagon.style.transform = 'translateX(' + shunted.toFixed(2) + 'px)';
             });
 
-            if (nose + travelled - length > train.offsetWidth) travelled = -nose;
+            if (nose + travelled - length > trainSize().train) travelled = -nose;
             passBy(journey);
 
             trainSet.style.transform = 'translateX(' + travelled.toFixed(1) + 'px)';

@@ -2535,6 +2535,61 @@ pre:hover .copy-code,
         align-items: center;
         min-height: 44px;
     }
+
+    /* Two pixels bigger all round, so the edge margins grow by two to keep the icons lined up with the page. */
+    .icon-button {
+        width: 44px;
+        height: 44px;
+    }
+
+    #menu-toggle {
+        margin-right: -13px;
+    }
+
+    /* Quiet links keep their look, but each gets an unseen 44px patch to land a thumb on. */
+    .site-logo,
+    .hero-links a,
+    .site-footer-links a,
+    a.label,
+    .home-posts-more,
+    .not-found-links a {
+        position: relative;
+    }
+
+    .site-logo::after,
+    .hero-links a::after,
+    .site-footer-links a::after,
+    a.label::after,
+    .home-posts-more::after,
+    .not-found-links a::after,
+    .copy-code::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100% + 16px, 44px);
+        height: max(100%, 44px);
+        transform: translate(-50%, -50%);
+    }
+
+    /* Room between the footer links, so the patches don't overlap; the same spacing as the hero's. */
+    .site-footer-links {
+        gap: 28px;
+    }
+
+    /* The contents are a list you tap down, so every line gets a full-height row. */
+    .post-toc-inline summary {
+        padding-block: 10px;
+    }
+
+    .post-toc-inline a {
+        display: block;
+        padding-block: 11px;
+    }
+
+    .post-toc-inline li {
+        margin: 0;
+    }
 }
 
 /* On phones the topics scroll sideways instead of piling up. */
@@ -2701,5 +2756,11 @@ pre:hover .copy-code,
         margin: 0 0 16px;
         font-size: 14px;
         color: var(--secondary);
+    }
+}
+
+@media (pointer: coarse) and (min-width: 901px) {
+    button#theme-toggle {
+        margin-right: -13px;
     }
 }
