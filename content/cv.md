@@ -4,7 +4,7 @@ seoTitle: "Jack Bayliss CV, PHP and Laravel Developer"
 cardTitle: "My CV"
 layout: cv
 description: "Jack Bayliss's CV. Around ten years of PHP and Laravel, currently at Fusions PIM, and one of the top 13 all-time contributors to the Laravel framework."
-intro: 'Ten years of PHP, mostly Laravel. <span class="muted">I work on large supermarket systems at Fusions PIM, and I''m one of the</span> <a href="https://github.com/laravel/framework/graphs/contributors?all=1" target="_blank" rel="noopener">top 13 contributors</a> <span class="muted">to the Laravel framework of all time.</span>'
+intro: 'Ten years of PHP, mostly Laravel. <span class="muted">I work on large supermarket systems at Fusions PIM.</span>'
 experience:
   - role: Software Developer
     company: Fusions PIM
@@ -41,7 +41,7 @@ experience:
     dates: 2016 to 2017
     points:
       - "Where I started. An HNC tracking system, a campus tour app for open days and SQL reports for management."
-opensource: 'I contribute to a lot of open source packages, mostly around Laravel. <span class="muted">It''s all on <a href="https://github.com/jackbayliss" target="_blank" rel="noopener">GitHub</a>.</span>'
+opensource: 'I''m a regular contributor to the <a href="https://github.com/laravel/framework/graphs/contributors?all=1" target="_blank" rel="noopener">Laravel framework</a>, and to a lot of packages around it. <span class="muted">It''s all on <a href="https://github.com/jackbayliss" target="_blank" rel="noopener">GitHub</a>.</span>'
 skills: 'PHP, Laravel, Livewire, Pest and MySQL. <span class="muted">Also Vue, React, React Native, Python and AWS.</span>'
 education:
   - name: HNC, Computing and Systems Development

@@ -23,10 +23,18 @@
     <ul class="post-tags">
       {{- range . }}
       {{- if ne (lower .LinkTitle) "php" }}
-      <li><a href="{{ .RelPermalink }}" class="chip">{{ .LinkTitle }}</a></li>
+      <li><a href="{{ "blog/" | absURL }}?topic={{ lower (urlize .LinkTitle) }}" class="chip">{{ .LinkTitle }}</a></li>
       {{- end }}
       {{- end }}
     </ul>
+    {{- end }}
+
+    {{- /* Phones lose the sidebar, so the contents come in here instead. */ -}}
+    {{- if and (.Param "ShowToc") (gt (len .Fragments.Identifiers) 0) }}
+    <details class="toc post-toc-inline">
+      <summary>On this page</summary>
+      <div class="inner">{{ .TableOfContents }}</div>
+    </details>
     {{- end }}
 
     <div class="post-content">
@@ -38,29 +46,19 @@
       <p class="muted">Found a bug or typo? <a href="https://github.com/jackbayliss/jackbayliss.github.io/blob/main/content/{{ replace .File.Path "\\" "/" }}?plain=1" target="_blank" rel="noopener">Submit a PR on GitHub</a>.</p>
     </footer>
 
-    <nav class="post-pager" aria-label="More posts">
-      {{- with .PrevInSection }}
-      <a href="{{ .Permalink }}">
-        <span class="label">Older</span>
-        <span>{{ .Title }}</span>
-      </a>
-      {{- end }}
-      {{- with .NextInSection }}
-      <a href="{{ .Permalink }}" class="post-pager-newer">
-        <span class="label">Newer</span>
-        <span>{{ .Title }}</span>
-      </a>
-      {{- end }}
-    </nav>
-
-    {{- /* Related by tags, skipping whatever the pager above already links to. */ -}}
-    {{- $related := where (site.RegularPages.Related .) "Section" "blog" | complement (slice .PrevInSection .NextInSection) }}
-    {{- with first 3 $related }}
+    {{- /* One place to go next: the newer post first, then ones on the same topics, then the older post. */ -}}
+    {{- $next := slice }}
+    {{- with .NextInSection }}{{ $next = $next | append . }}{{ end }}
+    {{- range where (site.RegularPages.Related .) "Section" "blog" }}
+      {{- if not (in $next .) }}{{ $next = $next | append . }}{{ end }}
+    {{- end }}
+    {{- with .PrevInSection }}{{ if not (in $next .) }}{{ $next = $next | append . }}{{ end }}{{ end }}
+    {{- with first 3 $next }}
     <section class="post-related">
       <h2 class="label">Keep reading</h2>
       <ul class="post-list">
         {{- range . }}
-        {{- partial "post-row.html" . }}
+        {{- partial "post-row.html" (dict "page" . "year" true) }}
         {{- end }}
       </ul>
     </section>

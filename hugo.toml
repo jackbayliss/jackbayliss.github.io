@@ -70,12 +70,12 @@ timeZone = "Europe/London"
     identifier = "about"
     name = "About"
     url = "/about/"
-    weight = 2
+    weight = 3
   [[menu.main]]
     identifier = "blog"
     name = "Blog"
     url = "/blog/"
-    weight = 3
+    weight = 2
   [[menu.main]]
     identifier = "portfolio"
     name = "Portfolio"

@@ -13,13 +13,20 @@
   </div>
 </header>
 
-{{- $topics := where site.Taxonomies.tags.ByCount "Name" "ne" "php" }}
+{{- /* PHP and Laravel are on nearly every post, so filtering by them does nothing. */ -}}
+{{- $topics := slice }}
+{{- range site.Taxonomies.tags.ByCount }}
+  {{- if and (not (in (slice "php" "laravel") .Name)) (ge .Count 2) }}
+    {{- $topics = $topics | append . }}
+  {{- end }}
+{{- end }}
 <nav class="topic-filter" aria-label="Filter by topic" data-topics>
-  <button type="button" class="chip is-active" data-topic="">All · {{ len .RegularPages }}</button>
+  <button type="button" class="chip is-active" aria-pressed="true" data-topic="">All · {{ len .RegularPages }}</button>
   {{- range first 5 $topics }}
-  <button type="button" class="chip" data-topic="{{ lower (urlize .Name) }}">{{ .Page.Title }} · {{ .Count }}</button>
+  <button type="button" class="chip" aria-pressed="false" data-topic="{{ lower (urlize .Name) }}" data-name="{{ .Page.Title }}">{{ .Page.Title }} · {{ .Count }}</button>
   {{- end }}
 </nav>
+<p class="sr-only" aria-live="polite" data-topic-count></p>
 
 {{- range .RegularPages.GroupByDate "2006" }}
 <section class="section archive-year">

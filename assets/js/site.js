@@ -229,18 +229,18 @@
             });
         });
 
-        var line = 1;
+        var lineCount = 1;
         var shown = 0;
 
         var reveal = function (length) {
             for (; shown < length; shown++) {
                 var char = chars[shown];
-                if (char.newline) line += 1;
+                if (char.newline) lineCount += 1;
                 else char.node.classList.add('is-typed');
             }
 
             code.insertBefore(caret, chars[length] ? chars[length].node : null);
-            gutter.textContent = Array.from({ length: line }, function (_, i) { return i + 1; }).join('\n');
+            gutter.textContent = Array.from({ length: lineCount }, function (_, i) { return i + 1; }).join('\n');
             follow();
         };
 
@@ -260,7 +260,7 @@
                 if (!char.newline) char.node.classList.remove('is-typed');
             });
 
-            line = 1;
+            lineCount = 1;
             shown = 0;
             editor.scrollTop = 0;
             reveal(0);
@@ -416,14 +416,15 @@
     var topics = document.querySelector('[data-topics]');
 
     if (topics) {
-        topics.addEventListener('click', function (e) {
-            var button = e.target.closest('[data-topic]');
-            if (!button) return;
+        var found = document.querySelector('[data-topic-count]');
 
+        var filter = function (button) {
             var topic = button.dataset.topic;
+            var total = 0;
 
             topics.querySelectorAll('[data-topic]').forEach(function (chip) {
                 chip.classList.toggle('is-active', chip === button);
+                chip.setAttribute('aria-pressed', chip === button);
             });
 
             document.querySelectorAll('.archive-year').forEach(function (year) {
@@ -436,8 +437,28 @@
                 });
 
                 year.hidden = visible === 0;
+                total += visible;
             });
+
+            found.textContent = topic
+                ? total + (total === 1 ? ' post' : ' posts') + ' about ' + button.dataset.name
+                : 'All ' + total + ' posts';
+
+            // Kept in the address, so a refresh, the back button or a shared link lands on the same list.
+            var url = new URL(window.location);
+            topic ? url.searchParams.set('topic', topic) : url.searchParams.delete('topic');
+            history.replaceState(null, '', url);
+        };
+
+        topics.addEventListener('click', function (e) {
+            var button = e.target.closest('[data-topic]');
+            if (button) filter(button);
         });
+
+        var asked = new URLSearchParams(window.location.search).get('topic');
+        var chip = asked && topics.querySelector('[data-topic="' + CSS.escape(asked) + '"]');
+
+        if (chip) filter(chip);
     }
 
     /*
@@ -1734,9 +1755,12 @@
      * Lightbox for the photos on the about page.
      */
     document.querySelectorAll('.lightbox-img').forEach(function (img) {
-        img.addEventListener('click', function () {
+        var open = function () {
             var overlay = document.createElement('div');
             overlay.className = 'lightbox-overlay';
+            overlay.tabIndex = -1;
+            overlay.setAttribute('role', 'dialog');
+            overlay.setAttribute('aria-label', img.alt);
 
             var full = document.createElement('img');
             full.src = img.dataset.full;
@@ -1746,6 +1770,7 @@
             function close() {
                 overlay.remove();
                 document.removeEventListener('keydown', onKeydown);
+                img.focus();
             }
 
             function onKeydown(e) {
@@ -1755,6 +1780,34 @@
             overlay.addEventListener('click', close);
             document.addEventListener('keydown', onKeydown);
             document.body.appendChild(overlay);
+            overlay.focus();
+        };
+
+        // Reachable from the keyboard too, not just with a click.
+        img.tabIndex = 0;
+        img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', 'Open the photo of ' + img.alt);
+
+        img.addEventListener('click', open);
+        img.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+
+            e.preventDefault();
+            open();
         });
     });
+
+    /*
+     * Says which theme is on, for screen readers.
+     */
+    var themeToggle = document.getElementById('theme-toggle');
+
+    if (themeToggle) {
+        var sayTheme = function () {
+            themeToggle.setAttribute('aria-label', document.body.classList.contains('dark') ? 'Switch to light theme' : 'Switch to dark theme');
+        };
+
+        sayTheme();
+        themeToggle.addEventListener('click', function () { setTimeout(sayTheme); });
+    }
 })();

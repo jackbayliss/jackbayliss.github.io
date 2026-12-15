@@ -42,6 +42,9 @@ Written first-hand by someone who ships fixes and features into the Laravel fram
 - No photos of Jack on the home page; they are fine on About.
 - Black Country engraved scenes: subtle, plain grey, faded until hover or tap, never competing with content. Movement is welcome, coloured lights are not. One distinct idea per page; don't reuse artwork across pages or add scenery for its own sake.
 - Avoid the stock AI-site look: no arrow icons on links, small monospace labels, status dots, 01/02 numbering, live counts, or the cream, clay-orange and serif palette.
+- The footer's typing code is kept on purpose, quietened in Dec 2026: no editor tabs or status dot, Geist for its words, monospace only for the code itself.
+- The Portfolio train is an extra, not navigation: clicking a wagon jumps to its project, but it's out of the tab order and hidden from screen readers. The project list is the real way in.
+- Open source is mentioned plainly ("a regular contributor to the Laravel framework"), never as a ranking in a headline.
 - Body font is Geist.
 
 ## Evidence on Hand

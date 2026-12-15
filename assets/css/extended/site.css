@@ -316,43 +316,12 @@ button#theme-toggle {
 
 .site-footer {
     position: relative;
-    height: 340px;
+    height: 260px;
     margin-top: 56px;
     overflow: hidden;
     border-top: 1px solid var(--border);
-    font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 15px;
     color: var(--secondary);
-}
-
-.footer-tabs {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    z-index: 1;
-    display: flex;
-    height: 40px;
-    padding: 0 max(var(--gap), (100% - var(--main-width)) / 2);
-    border-bottom: 1px solid var(--border);
-    background: var(--theme);
-    font-size: 12px;
-}
-
-.footer-tabs > span {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 16px;
-    color: var(--secondary);
-    white-space: nowrap;
-}
-
-.footer-tabs > .is-active {
-    border-right: 1px solid var(--border);
-    border-left: 1px solid var(--border);
-    background: var(--entry);
-    color: var(--primary);
 }
 
 .footer-code {
@@ -361,8 +330,10 @@ button#theme-toggle {
     display: flex;
     align-items: flex-start;
     gap: 28px;
-    padding: 62px max(var(--gap), (100% - var(--main-width)) / 2) 110px;
+    padding: 32px max(var(--gap), (100% - var(--main-width)) / 2) 110px;
     overflow: hidden;
+    -webkit-mask: linear-gradient(transparent, #000 40px);
+    mask: linear-gradient(transparent, #000 40px);
     opacity: 0.6;
     transition: opacity 0.4s ease;
 }
@@ -370,7 +341,7 @@ button#theme-toggle {
 .footer-code pre {
     flex-shrink: 0;
     margin: 0;
-    font-family: inherit;
+    font-family: var(--font-mono);
     font-size: 14px;
     line-height: 1.7;
     white-space: pre;
@@ -380,7 +351,7 @@ button#theme-toggle {
 .footer-code .gutter {
     min-width: 2ch;
     text-align: right;
-    color: var(--tertiary);
+    color: color-mix(in srgb, var(--secondary) 45%, var(--theme));
     user-select: none;
 }
 
@@ -677,13 +648,6 @@ button#theme-toggle {
 
 .timeline-item .label {
     font-size: 15px;
-}
-
-.dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
-    background: var(--accent);
 }
 
 .timeline-rows .timeline {
@@ -1083,29 +1047,8 @@ button#theme-toggle {
     margin-top: 8px;
 }
 
-.post-pager {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
-    padding-top: 28px;
-}
-
-.post-pager a {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 19px;
-    font-weight: 500;
-}
-
-.post-pager-newer {
-    grid-column: 2;
-    text-align: end;
-    align-items: flex-end;
-}
-
 .post-related {
-    margin-top: 72px;
+    margin-top: 56px;
 }
 
 .post-related > .label {
@@ -1231,7 +1174,10 @@ button#theme-toggle {
     color: var(--secondary);
 }
 
+/* Always there, so it works with a finger or the keyboard, and only brightens when you go for it. */
+
 .copy-code {
+    display: block;
     top: 12px;
     right: 12px;
     padding: 2px 10px;
@@ -1239,8 +1185,22 @@ button#theme-toggle {
     border-radius: 999px;
     background: var(--code-block-bg);
     color: var(--secondary);
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--secondary);
+    transition: color 0.15s ease;
+}
+
+.highlight:hover .copy-code,
+pre:hover .copy-code,
+.copy-code:focus-visible {
+    color: var(--primary);
+}
+
+/* Monokai's comments are too dim on the dark code background, and they often name the file. */
+
+.post-content .highlight span[style*="#75715e"] {
+    color: #9b9781 !important;
 }
 
 .anchor {
@@ -1276,6 +1236,10 @@ button#theme-toggle {
     color: var(--primary);
 }
 
+.post-toc-inline {
+    display: none;
+}
+
 /* Portfolio */
 
 .project-grid {
@@ -1305,10 +1269,6 @@ button#theme-toggle {
 .project-card:hover {
     border-color: var(--accent);
     text-decoration: none;
-}
-
-.project-card.is-static:hover {
-    border-color: var(--border);
 }
 
 .section-note {
@@ -1697,9 +1657,8 @@ button#theme-toggle {
 .wagon.is-empty { --part: url(/images/pit/truck-empty.webp); --fill: url(/images/pit/truck-empty-fill.webp); }
 
 .train .wagon:hover,
-.train .wagon:focus-visible,
 .train .wagon.is-picked {
-    color: var(--accent);
+    color: var(--primary);
 }
 
 .wagon span {
@@ -1720,22 +1679,16 @@ button#theme-toggle {
 }
 
 .wagon:hover span,
-.wagon:focus-visible span,
 .wagon.is-picked span {
     opacity: 1;
 }
 
 .wagon.is-picked span {
     padding: 10px 16px;
-    border: 1px solid var(--accent);
+    border: 1px solid var(--border);
     border-radius: 999px;
     font-size: 16px;
     pointer-events: auto;
-}
-
-.wagon.is-picked span::after {
-    content: " \2193";
-    color: var(--accent);
 }
 
 .wagon.is-picked {
@@ -2272,6 +2225,10 @@ button#theme-toggle {
     .post-toc {
         display: none;
     }
+
+    .post-toc-inline {
+        display: block;
+    }
 }
 
 @media (max-width: 640px) {
@@ -2462,22 +2419,8 @@ button#theme-toggle {
         font-size: 17px;
     }
 
-    .post-pager {
-        grid-template-columns: 1fr;
-    }
-
-    .post-pager-newer {
-        grid-column: auto;
-        align-items: flex-start;
-        text-align: start;
-    }
-
     .site-footer {
-        height: 300px;
-    }
-
-    .footer-tabs > span:not(.is-active) {
-        display: none;
+        height: 240px;
     }
 
     .footer-code pre {
@@ -2500,7 +2443,8 @@ button#theme-toggle {
 
 /* CV */
 
-.cv-row:hover .post-row-title {
+.cv-row:hover .post-row-title,
+.post-row.is-static:hover .post-row-title {
     color: inherit;
 }
 
@@ -2514,4 +2458,168 @@ button#theme-toggle {
 
 .cv-points li + li {
     margin-top: 6px;
+}
+
+/* Long lines finish without a word left on its own, and headings split evenly. */
+
+.post-content p,
+.post-content li,
+.cv-points li,
+.post-row-excerpt,
+.latest-post-excerpt,
+.lead,
+.section-note,
+.hero-lead {
+    text-wrap: pretty;
+}
+
+.post-title,
+.page-intro-title,
+.post-content h2,
+.post-content h3,
+.post-row-title {
+    text-wrap: balance;
+}
+
+.section-heading .section-link {
+    color: var(--primary);
+}
+
+/* 404: the clouds sit under the posts rather than behind them, and on phones the balloon needs the room. */
+
+.page-intro.has-sky {
+    padding-bottom: 380px;
+}
+
+@media (max-width: 900px) {
+    .page-intro.has-sky {
+        padding-bottom: 440px;
+    }
+}
+
+.not-found-posts {
+    margin-top: 48px;
+}
+
+.not-found-posts > .label {
+    margin-bottom: 4px;
+}
+
+.not-found-posts .post-list {
+    border-top: 0;
+}
+
+.not-found-posts .post-row {
+    padding: 12px 0;
+}
+
+.not-found-posts .post-row-title {
+    font-size: 18px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Big enough to hit with a thumb. */
+
+@media (pointer: coarse) {
+    .topic-filter .chip,
+    .post-tags .chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
+
+/* On phones the topics scroll sideways instead of piling up. */
+
+@media (max-width: 640px) {
+    .topic-filter {
+        flex-wrap: nowrap;
+        margin-right: calc(var(--gap) * -1);
+        margin-left: calc(var(--gap) * -1);
+        padding: 0 var(--gap);
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .topic-filter::-webkit-scrollbar {
+        display: none;
+    }
+
+    .topic-filter .chip {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+}
+
+/* Printing (the CV mostly): light, and just the words. */
+
+@media print {
+    body,
+    body.dark {
+        --theme: #fff;
+        --entry: #fff;
+        --primary: #161616;
+        --secondary: #5e5e5e;
+        --tertiary: #dedede;
+        --content: #161616;
+        --border: #dedede;
+        --accent: #b3261e;
+    }
+
+    .site-header,
+    .site-footer,
+    .top-link,
+    .hero-skyline,
+    .road,
+    .canal,
+    .train,
+    .sky,
+    .pit,
+    .headgear,
+    .topic-filter,
+    .copy-code,
+    .post-aside,
+    .post-toc-inline {
+        display: none !important;
+    }
+
+    .page-intro,
+    .about-intro,
+    .has-canal,
+    .has-train,
+    .has-sky {
+        min-height: 0;
+        margin-bottom: 0;
+        padding: 0 0 24px;
+    }
+
+    .has-headgear,
+    .cv-experience,
+    .section.cv-experience {
+        padding-right: 0;
+    }
+
+    .section {
+        padding: 24px 0;
+    }
+
+    .post {
+        display: block;
+        padding: 0;
+    }
+
+    .post-row,
+    .project-grid li {
+        break-inside: avoid;
+    }
 }

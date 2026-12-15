@@ -1,3 +1,11 @@
+{{- /* Takes a page, or (dict "page" . "year" true) where the list isn't already grouped by year. */ -}}
+{{- $page := . }}
+{{- $year := false }}
+{{- if reflect.IsMap . }}
+{{- $page = .page }}
+{{- $year = .year }}
+{{- end }}
+{{- with $page }}
 {{- $excerpt := .Description }}
 {{- if or (not $excerpt) (hasPrefix (lower .Title) (lower (strings.TrimSuffix "." $excerpt))) }}
 {{- $excerpt = .Summary | plainify | htmlUnescape }}
@@ -8,6 +16,7 @@
       <span class="post-row-title">{{ .Title }}</span>
       <span class="post-row-excerpt">{{ $excerpt | truncate 160 }}</span>
     </span>
-    <time class="label" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan" }}</time>
+    <time class="label" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (cond $year "2 Jan 2006" "2 Jan") }}</time>
   </a>
 </li>
+{{- end }}

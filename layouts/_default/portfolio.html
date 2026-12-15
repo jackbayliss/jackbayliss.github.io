@@ -6,7 +6,8 @@
 <header class="page-intro has-train">
   <h1 class="page-intro-title">{{ .Params.intro | safeHTML }}</h1>
 
-  <nav class="train" aria-label="Projects" data-train>
+  {{- /* An extra for the curious: click a wagon to jump to its project. The list below is the real way in. */}}
+  <div class="train" aria-hidden="true" data-train>
     <i class="scenery is-town is-far" data-speed="0.16"></i><i class="scenery is-yard" data-speed="0.5"></i>
     <canvas aria-hidden="true"></canvas>
     <div class="train-set">
@@ -14,11 +15,11 @@
       {{- range slice (dict "projects" $live "load" "full") (dict "projects" $confidential "load" "sheeted") (dict "projects" $archived "load" "empty") }}
       {{- $load := .load }}
       {{- range .projects }}
-      <a href="#{{ urlize .name }}" class="wagon is-{{ $load }}"><span>{{ .name }}</span></a>
+      <a href="#{{ urlize .name }}" class="wagon is-{{ $load }}" tabindex="-1"><span>{{ .name }}</span></a>
       {{- end }}
       {{- end }}
     </div>
-  </nav>
+  </div>
 </header>
 
 {{- with .Params.currently }}
@@ -63,16 +64,17 @@
     {{- with $.Params.confidential }}
     <p class="section-note">{{ . | safeHTML }}</p>
     {{- end }}
-    <ul class="project-grid">
+    {{- /* A list rather than cards, so it doesn't look like these open anything. */}}
+    <ul class="post-list">
       {{- range . }}
       <li id="{{ urlize .name }}">
-        <div class="project-card is-static">
-          <span class="project-name">{{ .name }}</span>
-          <span class="project-description">{{ .description }}</span>
-          {{- with .stack }}
-          <span class="project-stack">
-            {{- range . }}<span>{{ . }}</span>{{ end -}}
+        <div class="post-row is-static">
+          <span class="post-row-body">
+            <span class="post-row-title">{{ .name }}</span>
+            <span class="post-row-excerpt">{{ .description }}</span>
           </span>
+          {{- with .stack }}
+          <span class="label">{{ delimit . ", " }}</span>
           {{- end }}
         </div>
       </li>

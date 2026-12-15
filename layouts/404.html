@@ -10,6 +10,19 @@
     <a href="{{ "blog/" | absURL }}">Read the blog</a>
   </nav>
 
+  <section class="not-found-posts">
+    <h2 class="label">Latest posts</h2>
+    <ul class="post-list">
+      {{- range first 3 (where site.RegularPages "Section" "blog").ByDate.Reverse }}
+      <li>
+        <a href="{{ .Permalink }}" class="post-row">
+          <span class="post-row-title">{{ .Title }}</span>
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+
   <div class="sky" aria-hidden="true" data-sky>
     <i class="scenery is-far" data-speed="0.3"></i>
     <canvas></canvas>
