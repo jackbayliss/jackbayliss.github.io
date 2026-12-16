@@ -1232,10 +1232,6 @@ pre:hover .copy-code,
     color: var(--primary);
 }
 
-.post-toc-inline {
-    display: none;
-}
-
 /* Portfolio */
 
 .project-grid {
@@ -2223,10 +2219,6 @@ pre:hover .copy-code,
     .post-toc {
         display: none;
     }
-
-    .post-toc-inline {
-        display: block;
-    }
 }
 
 @media (max-width: 640px) {
@@ -2577,19 +2569,6 @@ pre:hover .copy-code,
         gap: 28px;
     }
 
-    /* The contents are a list you tap down, so every line gets a full-height row. */
-    .post-toc-inline summary {
-        padding-block: 10px;
-    }
-
-    .post-toc-inline a {
-        display: block;
-        padding-block: 11px;
-    }
-
-    .post-toc-inline li {
-        margin: 0;
-    }
 }
 
 /* On phones the topics scroll sideways instead of piling up. */
@@ -2641,8 +2620,7 @@ pre:hover .copy-code,
     .headgear,
     .topic-filter,
     .copy-code,
-    .post-aside,
-    .post-toc-inline {
+    .post-aside {
         display: none !important;
     }
 
