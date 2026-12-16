@@ -1477,7 +1477,7 @@ pre:hover .copy-code,
 /* The head's on its own so it can nod. */
 
 .cart-body { clip-path: polygon(0 0, 79% 0, 79% 32%, 88% 47%, 100% 47%, 100% 100%, 0 100%); }
-.cart-head { clip-path: polygon(78% 0, 100% 0, 100% 48%, 87% 48%, 78% 33%); transform: rotate(var(--nod, 0)); transform-origin: 82% 45%; }
+.cart-head { clip-path: polygon(78% 0, 100% 0, 100% 48%, 87% 48%, 78% 33%); transform-origin: 82% 45%; }
 
 .leg { fill: var(--ink); }
 .leg.is-far { fill: color-mix(in srgb, var(--ink) 62%, var(--theme)); }

@@ -964,8 +964,19 @@
         var hand = pointerOver(road);
         var cartElement = road.querySelector('.cart');
         var carElement = road.querySelector('.majesta');
+        var cartHead = road.querySelector('.cart-head');
         var cartWheel = road.querySelector('[data-cart-wheel]');
         var carWheels = road.querySelectorAll('[data-car-wheel]');
+
+        // Any change inside an SVG lays the whole drawing out again, so only turn a part when it has actually moved.
+        var turnPart = function (part, degrees) {
+            var transform = 'rotate(' + degrees.toFixed(1) + ')';
+
+            if (part.turned === transform) return;
+
+            part.turned = transform;
+            part.setAttribute('transform', transform);
+        };
 
         // The order a horse puts its feet down: hind, fore, then the same on the other side.
         var legs = [['hind', false, 0], ['fore', false, 0.25], ['hind', true, 0.5], ['fore', true, 0.75]].map(function (leg) {
@@ -1072,22 +1083,22 @@
             var rear = bolting < 0.6 ? Math.sin(Math.PI * bolting / 0.6) * -11 : 0;
 
             cartElement.style.transform = 'translate(' + cartX.toFixed(1) + 'px, ' + (Math.abs(Math.sin(stride * Math.PI * 2)) * -1.1).toFixed(2) + 'px) rotate(' + rear.toFixed(2) + 'deg)';
-            cartElement.style.setProperty('--nod', (Math.sin(stride * Math.PI * 4) * 1.6 + rear * 0.5).toFixed(2) + 'deg');
-            cartWheel.setAttribute('transform', 'rotate(' + (journey / size().cart * 270 % 360).toFixed(1) + ')');
+            cartHead.style.transform = 'rotate(' + (Math.sin(stride * Math.PI * 4) * 1.6 + rear * 0.5).toFixed(2) + 'deg)';
+            turnPart(cartWheel, journey / size().cart * 270 % 360);
 
             legs.forEach(function (leg) {
                 var phase = (stride + 1 - leg.offset) % 1;
                 var lift = Math.max(0, (phase - 0.62) / 0.38);
                 var swing = lift ? Math.cos(Math.PI * lift) * reach : (phase / 0.31 - 1) * reach;
 
-                leg.hip.setAttribute('transform', 'rotate(' + swing.toFixed(1) + ')');
-                leg.shin.setAttribute('transform', 'rotate(' + (Math.sin(Math.PI * lift) * leg.knee).toFixed(1) + ')');
+                turnPart(leg.hip, swing);
+                turnPart(leg.shin, Math.sin(Math.PI * lift) * leg.knee);
             });
 
             carElement.style.transform = 'translate(' + car.x.toFixed(1) + 'px, ' + (car.out * 7).toFixed(1) + 'px) scale(' + (1 + car.out * 0.04).toFixed(3) + ') rotate(' + Math.max(-1.1, Math.min(1.1, -car.lean)).toFixed(2) + 'deg)';
 
             carWheels.forEach(function (wheel) {
-                wheel.setAttribute('transform', 'rotate(' + (car.rolled / (length * 0.0684) * 57.3 % 360).toFixed(1) + ')');
+                turnPart(wheel, car.rolled / (length * 0.0684) * 57.3 % 360);
             });
 
             passBy(journey);
