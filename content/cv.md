@@ -1,6 +1,6 @@
 ---
 title: "CV"
-seoTitle: "Jack Bayliss CV, PHP and Laravel Developer"
+seoTitle: "Jack Bayliss CV, Software Developer"
 cardTitle: "My CV"
 layout: cv
 description: "Jack Bayliss's CV. Around ten years of PHP and Laravel, currently at Fusions PIM, and a regular contributor to the Laravel framework."

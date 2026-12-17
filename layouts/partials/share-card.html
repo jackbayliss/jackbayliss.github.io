@@ -1,6 +1,6 @@
 {{- /* A 1200x630 share card that looks like the top of the site, for pages without their own image. */ -}}
 {{- $title := cond .IsHome "Hi, I'm Jack." (.Params.cardTitle | default .Title) }}
-{{- $label := cond (and .IsPage (eq .Section "blog")) "Blog" "PHP and Laravel developer from the Black Country" }}
+{{- $label := cond (and .IsPage (eq .Section "blog")) "Blog" "Software developer from the Black Country" }}
 
 {{- /* Short titles go big. Long ones, or ones with a very long word, come down to fit. */ -}}
 {{- $length := strings.RuneCount $title }}
