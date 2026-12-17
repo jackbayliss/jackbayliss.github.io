@@ -1,6 +1,6 @@
 ---
 title: "Portfolio"
-seoTitle: "Jack Bayliss Portfolio, Web and Mobile Projects"
+seoTitle: "Jack Bayliss Portfolio, Laravel Projects"
 cardTitle: "Stuff I've built"
 description: "Projects Jack Bayliss has built over the years, from Laravel apps and online shops to mobile apps used in NHS hospitals."
 showToc: false

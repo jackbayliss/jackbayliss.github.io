@@ -1,3 +1,3 @@
 ---
-title: "Jack Bayliss - Software Developer"
+title: "Jack Bayliss - PHP & Laravel Developer"
 ---
