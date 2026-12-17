@@ -1097,7 +1097,7 @@ button#theme-toggle {
 
 .post-content blockquote {
     padding: 4px 0 4px 20px;
-    border-inline-start: 2px solid var(--accent);
+    border-inline-start: 2px solid color-mix(in srgb, var(--secondary) 45%, var(--theme));
     color: var(--secondary);
 }
 
