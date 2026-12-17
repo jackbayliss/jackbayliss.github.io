@@ -32,6 +32,7 @@ Written first-hand by someone who ships fixes and features into the Laravel fram
 - Posts are Markdown in `content/blog/`, tagged, with "Keep reading" related posts by shared tags.
 - Portfolio and CV content live in page front matter; the career timeline lives in `data/timeline.yaml`.
 - Dark theme by default; the CV must not be forced into dark mode.
+- The CV page is deliberately a short CV: a quick look at experience, not the full document. The email link at the end is how people ask for more, so don't flag it as thin, add detail to "complete" it, or add a download.
 - Refine the existing design rather than replacing it, even when a request says "redesign": start from the current layout, fonts and colours and change a few things quietly.
 
 ## Brand Commitments

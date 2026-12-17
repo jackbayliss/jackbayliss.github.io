@@ -26,7 +26,7 @@
 - {{ .name }}{{ with .year }} ({{ . }}){{ end }}
 {{- end }}
 {{ with .Params.contact }}
-## Say hello
+## Full CV
 
 {{ partial "llms/inline.html" . }}
 {{- end }}
