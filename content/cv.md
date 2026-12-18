@@ -4,7 +4,7 @@ seoTitle: "Jack Bayliss CV, PHP and Laravel Developer"
 cardTitle: "My CV"
 layout: cv
 description: "Jack Bayliss's short CV. Around ten years of PHP and Laravel, currently at Fusions PIM, and a regular contributor to the Laravel framework."
-intro: 'Ten years of PHP, mostly Laravel. <span class="muted">This is the short version, and the full CV is an email away.</span>'
+intro: 'Ten years of PHP, mostly Laravel. <span class="muted">I work on large supermarket systems at Fusions PIM.</span>'
 experience:
   - role: Software Developer
     company: Fusions PIM
@@ -48,5 +48,5 @@ education:
     year: "2017"
   - name: BTEC Level 3 Extended Diploma, Software & Games Development
     year: "2015"
-contact: 'Want the full CV? <span class="muted">Email me at</span> <a href="mailto:jack@jackbayliss.com">jack@jackbayliss.com</a><span class="muted">. I''m not looking right now, but always happy to talk Laravel.</span>'
+contact: 'Want the full CV? <span class="muted">Email me at</span> <a href="mailto:jack@jackbayliss.com">jack@jackbayliss.com</a><span class="muted">. Not looking, but never say never.</span>'
 ---
