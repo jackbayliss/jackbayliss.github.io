@@ -28,6 +28,25 @@
         };
     };
 
+    /*
+     * The font swapping in and the fade between pages both keep a phone busy, so scenes hold
+     * their first frame until those are done. They never wait longer than a second and a half.
+     */
+    var arriving = true;
+
+    var faded = new Promise(function (resolve) {
+        if (!('onpagereveal' in window)) return resolve();
+
+        window.addEventListener('pagereveal', function (e) {
+            e.viewTransition ? e.viewTransition.finished.then(resolve, resolve) : resolve();
+        });
+    });
+
+    Promise.race([
+        Promise.all([document.fonts.ready, faded]),
+        new Promise(function (resolve) { setTimeout(resolve, 1500); }),
+    ]).then(function () { arriving = false; });
+
     window.addEventListener('pageswap', function (e) {
         // Firefox logs an error when the page you're leaving is hidden mid-fade. The fade still plays.
         if (e.viewTransition) e.viewTransition.ready.catch(function () {});
@@ -98,6 +117,14 @@
             return letter;
         }).filter(Boolean);
 
+        // Swapping the font in lays the page out again, so let that happen before the letters start moving.
+        title.classList.add('is-waiting');
+
+        Promise.race([
+            document.fonts.ready,
+            new Promise(function (resolve) { setTimeout(resolve, 600); }),
+        ]).then(function () { title.classList.remove('is-waiting'); });
+
         if (finePointer && !reducedMotion) {
             title.addEventListener('pointermove', function (e) {
                 var left = title.getBoundingClientRect().left;
@@ -150,7 +177,7 @@
      */
     var editor = document.querySelector('[data-editor]');
 
-    if (editor) {
+    var openEditor = function () {
         var source = [
             "<?php",
             "",
@@ -242,38 +269,37 @@
         var caret = document.createElement('span');
         caret.className = 'caret';
 
-        // Every character gets its own span so it can be revealed while typing,
-        // and knocked about when the pointer gets close.
+        // Every character gets its own span so it can be knocked about when the pointer gets close.
+        // They only join the page as they're typed, as laying them all out at once makes a phone stutter.
         var chars = [];
 
         tokenize(source).forEach(function (token) {
             Array.from(token.text).forEach(function (char) {
                 if (char === '\n') {
-                    var newline = document.createTextNode('\n');
-                    code.appendChild(newline);
-                    chars.push({ node: newline, newline: true });
+                    chars.push({ node: document.createTextNode('\n'), newline: true });
                     return;
                 }
 
                 var span = document.createElement('span');
                 span.className = 'char' + (token.type ? ' tok-' + token.type : '');
                 span.textContent = char;
-                code.appendChild(span);
                 chars.push({ node: span });
             });
         });
+
+        // Leave room for the whole file, so there's always somewhere to scroll to.
+        code.style.minHeight = source.split('\n').length + 'lh';
+        code.appendChild(caret);
 
         var lineCount = 1;
         var shown = 0;
 
         var reveal = function (length) {
             for (; shown < length; shown++) {
-                var char = chars[shown];
-                if (char.newline) lineCount += 1;
-                else char.node.classList.add('is-typed');
+                if (chars[shown].newline) lineCount += 1;
+                code.insertBefore(chars[shown].node, caret);
             }
 
-            code.insertBefore(caret, chars[length] ? chars[length].node : null);
             gutter.textContent = Array.from({ length: lineCount }, function (_, i) { return i + 1; }).join('\n');
             follow();
         };
@@ -287,17 +313,6 @@
             if (overflow > 0) {
                 editor.scrollTop += (Math.ceil(overflow / lineHeight) + 1) * lineHeight;
             }
-        };
-
-        var reset = function () {
-            chars.forEach(function (char) {
-                if (!char.newline) char.node.classList.remove('is-typed');
-            });
-
-            lineCount = 1;
-            shown = 0;
-            editor.scrollTop = 0;
-            reveal(0);
         };
 
         var footer = editor.closest('.site-footer');
@@ -326,7 +341,6 @@
                 setTimeout(function () { caret.classList.add('is-resting'); }, 4000);
             };
 
-            reset();
             reveal(head);
 
             new IntersectionObserver(function (entries, observer) {
@@ -340,13 +354,13 @@
         if (finePointer && !reducedMotion) {
             var pushed = [];
             var pending = null;
-            var measured = false;
+            var measured = 0;
 
-            // Where each letter sits in the code never changes, so measure once (and again on resize).
+            // Where each letter sits in the code never changes, so measure each one once (and again on resize).
             var measure = function () {
                 var origin = code.getBoundingClientRect();
 
-                chars.forEach(function (char) {
+                chars.slice(measured, shown).forEach(function (char) {
                     if (char.newline) return;
 
                     var box = char.node.getBoundingClientRect();
@@ -354,7 +368,7 @@
                     char.y = box.top - origin.top + box.height / 2;
                 });
 
-                measured = true;
+                measured = shown;
             };
 
             var release = function () {
@@ -363,7 +377,7 @@
             };
 
             var scatter = function (e, radius, strength) {
-                if (!measured) measure();
+                if (measured < shown) measure();
 
                 var origin = code.getBoundingClientRect();
                 var px = e.clientX - origin.left;
@@ -389,7 +403,7 @@
                 });
             };
 
-            window.addEventListener('resize', function () { measured = false; });
+            window.addEventListener('resize', function () { measured = 0; });
 
             footer.addEventListener('pointermove', function (e) {
                 if (!pending) requestAnimationFrame(function () {
@@ -409,6 +423,16 @@
 
             footer.addEventListener('pointerleave', release);
         }
+    };
+
+    // That's hundreds of letters to lay out, so leave it until you're nearly there
+    // rather than holding up the animations at the top of the page.
+    if (editor) {
+        new IntersectionObserver(function (entries, observer) {
+            if (!entries[entries.length - 1].isIntersecting) return;
+            observer.disconnect();
+            openEditor();
+        }, { rootMargin: '200px 0px' }).observe(editor);
     }
 
     /*
@@ -538,6 +562,9 @@
         var step = function (now) {
             if (!visible) return;
 
+            // Nothing here moves fast enough to need 120 frames a second, so a phone that offers them gets 60.
+            if (last && (arriving || now - last < 10)) return requestAnimationFrame(step);
+
             frame(Math.min(0.05, (now - (last || now)) / 1000), now / 1000, true);
             last = now;
             requestAnimationFrame(step);
@@ -565,6 +592,9 @@
         var ink = settled(function () { return getComputedStyle(canvas).color; });
 
         var fit = function () {
+            // Phones call it a resize when the address bar slides away, and sizing a canvas wipes it.
+            if (board.width === canvas.offsetWidth && board.height === canvas.offsetHeight) return;
+
             board.width = canvas.offsetWidth;
             board.height = canvas.offsetHeight;
             canvas.width = board.width * ratio;
@@ -1674,10 +1704,10 @@
 
         // As one lift goes down, the other comes up.
         var wind = function () {
-            cages[0].style.setProperty('--depth', lowered.toFixed(1) + 'px');
-            cages[1].style.setProperty('--depth', (stops[stops.length - 1] + 24 - lowered).toFixed(1) + 'px');
-            wheels[0].style.setProperty('--turn', (lowered / 45).toFixed(3) + 'rad');
-            wheels[1].style.setProperty('--turn', (-lowered / 45).toFixed(3) + 'rad');
+            cages[0].style.transform = 'translateY(' + lowered.toFixed(1) + 'px)';
+            cages[1].style.transform = 'translateY(' + (stops[stops.length - 1] + 24 - lowered).toFixed(1) + 'px)';
+            wheels[0].style.transform = 'rotate(' + (lowered / 45).toFixed(3) + 'rad)';
+            wheels[1].style.transform = 'rotate(' + (-lowered / 45).toFixed(3) + 'rad)';
         };
 
         onScroll(function () {

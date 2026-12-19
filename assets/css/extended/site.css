@@ -170,6 +170,10 @@ h2.label {
         animation: letter-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
         animation-delay: calc(var(--i) * 45ms + 100ms);
     }
+
+    .hero-title.is-waiting .letter {
+        animation-play-state: paused;
+    }
 }
 
 @keyframes page-out {
@@ -357,12 +361,7 @@ button#theme-toggle {
 
 .footer-code .char {
     display: inline-block;
-    visibility: hidden;
     transition: color 0.4s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.footer-code .char.is-typed {
-    visibility: visible;
 }
 
 .caret {
@@ -1732,10 +1731,6 @@ pre:hover .copy-code,
     inset: 0;
 }
 
-.winding-wheel {
-    transform: rotate(var(--turn, 0));
-}
-
 .cv-experience {
     position: relative;
     padding-right: 400px;
@@ -1795,7 +1790,7 @@ pre:hover .copy-code,
     height: 56px;
     border: 2px solid var(--ink);
     border-top-width: 4px;
-    transform: translateY(var(--depth, 24px));
+    transform: translateY(24px);
 }
 
 .cage::before {
